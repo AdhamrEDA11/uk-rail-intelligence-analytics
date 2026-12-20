@@ -44,7 +44,10 @@ def main() -> int:
     expect("python -m rail_rebuild rebuild" in steps, "the workflow must run the shipped pipeline")
     expect("scripts/verify_acceptance.py" in steps, "the workflow must run the acceptance gate")
     expect("--expected-checks 13" in steps, "the gate must assert all 13 audit checks")
-    expect("git diff --exit-code" in steps, "the workflow must assert the committed CSVs are reproduced")
+    expect(
+        "raw.githubusercontent.com" in steps and "Raw_Data/railway.csv" in steps,
+        "the workflow must fetch the raw dataset, since the repo holds code only",
+    )
 
     # No secrets: the whole point of the throwaway container.
     expect("secrets." not in text, "the workflow must not use repository secrets")
@@ -54,6 +57,7 @@ def main() -> int:
     gate = GATE.read_text(encoding="utf-8") if GATE.exists() else ""
     expect(GATE.exists(), "scripts/verify_acceptance.py is missing")
     expect("expected_csv_sha256" in gate, "the gate must compare against the pinned CSV hash")
+    expect("expected_raw_sha256" in gate, "the gate must check the fetched raw file against its hash")
     expect('"railway_raw"' in gate and '"railway"' in gate, "the gate must count rows in both tables")
     expect("audit.json" in gate, "the gate must read the audit")
     expect("sys.exit" in gate or "return 1" in gate, "the gate must fail the job")

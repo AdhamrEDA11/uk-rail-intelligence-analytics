@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Single source of truth for every path and connection setting in the project.
+# Paths are relative to the repository root (this file lives in <root>/config/).
+# Nothing hard-codes a drive letter or a server name any more.
+# ---------------------------------------------------------------------------
+
+[paths]
+raw_csv      = "Raw_Data/railway.csv"                 # the untouched raw file
+clean_csv    = "Clean_Data/Railway_Cleaned.csv"       # what Power BI reads
+notebook_csv = "railway-companion/data/Railway_Cleaned.csv"  # what the notebooks read
+stations_csv = "Clean_Data/Stations.csv"              # enrichment: stations output
+weather_csv  = "Clean_Data/Weather.csv"               # enrichment: weather output
+places_csv   = "Clean_Data/uk_stations_nearby_places.csv"     # enrichment: places output
+build_dir    = "build"
+vendor_dir   = "vendor/wheels"                        # offline wheels for pyodbc
+
+[database]
+# The shipped target is SQL Server: the PBIX connects to it and the project's
+# documents name it. duckdb exists only as a local harness, for running the same
+# SQL files on a machine with no SQL Server (see README "Engines").
+engine = "sqlserver"        # sqlserver | duckdb   (./run.sh --engine duckdb to override)
+
+# The rebuild writes here, not into the project's own database. Change this one
+# line to promote the output; the guard below stops an accidental overwrite.
+target     = "Railway_UK_Rebuild_Test"
+production = "Railway_UK"
+
+[database.sqlserver]
+driver             = "ODBC Driver 17 for SQL Server"
+server             = ".\\SQLEXPRESS"
+trusted_connection = true
+# Windows authentication is used when user is empty. For SQL authentication set
+# these here, or leave them empty and export RAILWAY_DB_USER / RAILWAY_DB_PASSWORD
+# so no credential is ever committed.
+user     = ""
+password = ""
+
+[database.duckdb]
+file = "build/Railway_UK.duckdb"
+
+[export]
+# legacy = reproduce the committed Railway_Cleaned.csv exactly (M/D/YYYY dates,
+#          12-hour times, TRUE/FALSE, UTF-8 BOM, CRLF), which is what Power BI
+#          and the notebooks already parse. iso = a machine-friendly twin.
+format = "legacy"
+write_iso_copy = true
+
+[audit]
+expected_rows = 31653
+# SHA-256 of the committed Railway_Cleaned.csv. The acceptance gate: if the
+# pipeline ever stops reproducing this file byte for byte, the run fails.
+expected_csv_sha256 = "361ba151713b4ef7110b91c294f824e6a34b90a17d4a6afda16e329c6ae2d7a4"

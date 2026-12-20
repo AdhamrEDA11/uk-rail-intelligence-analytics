@@ -96,15 +96,23 @@ class SQLServerEngine:
                 f"or pass --allow-production if you really mean to overwrite it."
             )
         pyodbc = self._pyodbc()
+
+        # Existence check and creation on separate connections: SQL Server refuses
+        # CREATE DATABASE in a session that has already run a statement ("not
+        # allowed within multi-statement transaction"), even with autocommit on.
         admin = pyodbc.connect(self.connection_string("master"), autocommit=True)
         try:
             cur = admin.cursor()
             cur.execute("SELECT DB_ID(?)", (self.database,))
             self.existed = cur.fetchone()[0] is not None
-            if not self.existed:
-                cur.execute(f"CREATE DATABASE [{self.database}]")
         finally:
             admin.close()
+        if not self.existed:
+            creator = pyodbc.connect(self.connection_string("master"), autocommit=True)
+            try:
+                creator.cursor().execute(f"CREATE DATABASE [{self.database}]")
+            finally:
+                creator.close()
         self.con = pyodbc.connect(self.connection_string(), autocommit=True)
         return self.existed
 
@@ -131,13 +139,18 @@ class SQLServerEngine:
             cur = admin.cursor()
             cur.execute("SELECT DB_ID(?)", (self.database,))
             exists = cur.fetchone()[0] is not None
-            if exists:
+        finally:
+            admin.close()
+        if exists:
+            dropper = pyodbc.connect(self.connection_string("master"), autocommit=True)
+            try:
+                cur = dropper.cursor()
                 cur.execute(
                     f"ALTER DATABASE [{self.database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE"
                 )
                 cur.execute(f"DROP DATABASE [{self.database}]")
-        finally:
-            admin.close()
+            finally:
+                dropper.close()
         self.con = None
         return exists
 

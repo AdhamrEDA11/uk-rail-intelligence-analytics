@@ -1,0 +1,87 @@
+name: rebuild
+
+# Proves the shipped SQL Server path end to end on a real runner: a SQL Server
+# service container, the pipeline's own SQL files, and the acceptance gate. No
+# secrets and no paid service: the database is a throwaway container.
+on:
+  push:
+    branches: [rebuild/phase1, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    name: SQL Server rebuild and acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "RailwayRebuild1!"
+          MSSQL_PID: "Developer"
+        ports:
+          - 1433:1433
+
+    env:
+      # The container is a throwaway: SQL authentication with a password that is
+      # in the workflow on purpose, never a repository secret.
+      RAILWAY_DB_DRIVER: ODBC Driver 18 for SQL Server
+      RAILWAY_DB_SERVER: localhost,1433
+      RAILWAY_DB_USER: sa
+      RAILWAY_DB_PASSWORD: RailwayRebuild1!
+      RAILWAY_DB_TRUSTED: "no"
+      RAILWAY_DB_TRUST_CERT: "yes"
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the ODBC driver and pyodbc
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/ubuntu/${VERSION_ID}/prod ${VERSION_CODENAME} main" | sudo tee /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 unixodbc-dev
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet pyodbc tomli
+          python -c "import pyodbc; print('drivers:', pyodbc.drivers())"
+
+      - name: Wait for SQL Server
+        run: python scripts/wait_for_sqlserver.py --timeout 240
+
+      - name: Preflight
+        run: python -m rail_rebuild preflight
+
+      - name: Run the shipped pipeline
+        run: python -m rail_rebuild rebuild
+
+      - name: Acceptance gate
+        run: python scripts/verify_acceptance.py --expected-checks 13
+
+      - name: The committed CSVs must be reproduced exactly
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- Clean_Data/Railway_Cleaned.csv railway-companion/data/Railway_Cleaned.csv
+          echo "both CSVs match the committed bytes"
+
+      - name: Keep the audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit
+          path: build/audit.json
+          if-no-files-found: warn

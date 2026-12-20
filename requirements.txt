@@ -1,0 +1,5 @@
+# Shipped engine: SQL Server through pyodbc (Windows).
+pyodbc>=5.0
+# Local harness engine: runs the same SQL files with no server.
+duckdb>=1.0
+tomli>=2.0 ; python_version < "3.11"

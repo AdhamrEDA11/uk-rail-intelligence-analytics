@@ -65,8 +65,16 @@ jobs:
       - name: Fetch the raw dataset
         run: |
           set -euo pipefail
+          rm -rf Raw_Data
           mkdir -p Raw_Data
-          curl -fsSL "https://raw.githubusercontent.com/Youseff-Elgabry/UK_Train_Rides_Project/ac1c158/Raw_Data/railway.csv" -o Raw_Data/railway.csv
+          url="https://raw.githubusercontent.com/Youseff-Elgabry/UK_Train_Rides_Project/ac1c158/Raw_Data/railway.csv"
+          code=$(curl -sS -L -o Raw_Data/railway.csv -w '%{http_code}' "$url" || true)
+          echo "HTTP $code from $url"
+          if [ "$code" != "200" ]; then
+            echo "::error::could not fetch the raw dataset (HTTP $code)"
+            exit 1
+          fi
+          test -s Raw_Data/railway.csv
           echo "fetched $(wc -c < Raw_Data/railway.csv) bytes"
           sha256sum Raw_Data/railway.csv
 

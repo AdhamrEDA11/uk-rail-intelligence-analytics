@@ -78,7 +78,16 @@ def main() -> int:
     finally:
         engine.close()
 
-    # 4: the CSVs on disk, against the pinned hash
+    # 4: the raw file the run was built from, against the pinned upstream copy
+    if cfg.raw_csv.exists() and cfg.expected_raw_sha256:
+        raw_digest = sha256(cfg.raw_csv)
+        check(
+            raw_digest == cfg.expected_raw_sha256,
+            "the raw file matches the pinned upstream copy",
+            raw_digest,
+        )
+
+    # 5: the CSVs on disk, against the pinned hash
     for path in (cfg.clean_csv, cfg.notebook_csv):
         if not path.exists():
             check(False, f"{path.name} exists", str(path))

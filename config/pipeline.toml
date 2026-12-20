@@ -47,6 +47,10 @@ write_iso_copy = true
 
 [audit]
 expected_rows = 31653
+# SHA-256 of Raw_Data/railway.csv as committed upstream at ac1c158. The repo
+# holds code only, so the run fetches the raw file and this pins exactly which
+# bytes it must be.
+expected_raw_sha256 = "d8f69e8cfe5a981b0a2d8a57b21e1d5c6069c845a030d2f4fa02085756abe051"
 # SHA-256 of the committed Railway_Cleaned.csv. The acceptance gate: if the
 # pipeline ever stops reproducing this file byte for byte, the run fails.
 expected_csv_sha256 = "361ba151713b4ef7110b91c294f824e6a34b90a17d4a6afda16e329c6ae2d7a4"

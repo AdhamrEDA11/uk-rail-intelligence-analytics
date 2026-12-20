@@ -178,8 +178,11 @@ def audit(engine, cfg: Config, references: dict) -> dict:
     failures: list[str] = []
     checks: list[dict] = []
 
-    def check(name: str, ok: bool, detail: str) -> None:
-        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str, skipped: bool = False) -> None:
+        entry = {"check": name, "ok": bool(ok), "detail": detail}
+        if skipped:
+            entry["skipped"] = True
+        checks.append(entry)
         if not ok:
             failures.append(name)
 
@@ -247,10 +250,13 @@ def audit(engine, cfg: Config, references: dict) -> dict:
         committed, reference = references.get(path, (None, "missing"))
         generated = path.read_bytes() if path.exists() else b""
         if committed is None:
+            # A checkout that holds code only does not track the generated CSVs.
+            # The pinned hash below is the byte-level gate in that case.
             check(
-                f"{path.name} is byte-identical to the committed one",
-                False,
-                f"{path.relative_to(cfg.root)} not found in git or on disk",
+                f"{path.relative_to(cfg.root)} is byte-identical to the committed one",
+                True,
+                f"not tracked in this checkout ({reference}); the pinned sha256 is the gate",
+                skipped=True,
             )
             continue
         same = generated == committed

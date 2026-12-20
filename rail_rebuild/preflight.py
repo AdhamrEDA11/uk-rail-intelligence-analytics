@@ -8,6 +8,7 @@ failure, so the first real run either works or prints one clear line.
 from __future__ import annotations
 
 import importlib.util
+import os
 import platform
 import sys
 from dataclasses import dataclass
@@ -81,12 +82,13 @@ def run(cfg) -> list[Check]:
 
     for path in (cfg.clean_csv, cfg.notebook_csv):
         parent = path.parent
+        ok, detail = _writable_target(parent)
         checks.append(
             Check(
                 f"output folder {parent.name}/",
-                parent.is_dir(),
-                str(parent),
-                f"{parent} is missing: restore it from the repository.",
+                ok,
+                detail,
+                f"cannot create {parent}: check the permissions on its parent folder.",
             )
         )
 
@@ -221,6 +223,18 @@ def report(checks: list[Check]) -> str:
     lines.append("")
     lines.append(failure or "Ready: every check passed.")
     return "\n".join(lines)
+
+
+def _writable_target(path: Path) -> tuple[bool, str]:
+    """A folder that exists, or one the export can create under an existing parent."""
+    if path.is_dir():
+        return True, str(path)
+    ancestor = path
+    while not ancestor.exists() and ancestor.parent != ancestor:
+        ancestor = ancestor.parent
+    if ancestor.exists() and os.access(ancestor, os.W_OK):
+        return True, f"{path} will be created"
+    return False, f"{path} is missing and {ancestor} is not writable"
 
 
 def _data_rows(path: Path) -> int:

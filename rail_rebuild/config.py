@@ -32,6 +32,7 @@ class Config:
     write_iso_copy: bool
     expected_rows: int
     expected_csv_sha256: str
+    expected_raw_sha256: str
     allow_production: bool
     sql_dir: Path
 
@@ -106,6 +107,7 @@ def load(path: str | Path = None) -> Config:
         write_iso_copy=bool(export.get("write_iso_copy", True)),
         expected_rows=int(audit.get("expected_rows", 31653)),
         expected_csv_sha256=str(audit.get("expected_csv_sha256", "")),
+        expected_raw_sha256=str(audit.get("expected_raw_sha256", "")),
         allow_production=False,
         sql_dir=root / "sql",
     )

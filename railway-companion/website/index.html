@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Railway Companion</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="UK rail trip planner: fares, punctuality and things to do near the station.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 46 46" aria-hidden="true">
+        <circle cx="23" cy="23" r="22" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M9 17h28M9 29h28" stroke="currentColor" stroke-width="3"/>
+        <path d="M14 9l18 14-18 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>Railway Companion</h1>
+        <p>Plan a UK rail trip from real journey records: which ticket to buy, when to leave, and what to do when you arrive.</p>
+      </div>
+    </div>
+    <div class="forecast" id="forecast" aria-label="Network forecast for next month"></div>
+  </div>
+</header>
+
+<form class="journey" id="journey" autocomplete="off">
+  <div class="wrap">
+    <div class="field">
+      <label for="from">From</label>
+      <select id="from"></select>
+    </div>
+    <div class="field">
+      <label for="to">To</label>
+      <select id="to"></select>
+    </div>
+    <div class="field">
+      <label for="arrive">Arriving around</label>
+      <input id="arrive" type="time" value="10:00">
+    </div>
+    <div class="field">
+      <label for="spare">Time to spare</label>
+      <select id="spare">
+        <option value="60">1 hour</option>
+        <option value="90">1½ hours</option>
+        <option value="120" selected>2 hours</option>
+        <option value="180">3 hours</option>
+        <option value="240">4 hours</option>
+        <option value="360">6 hours</option>
+      </select>
+    </div>
+  </div>
+</form>
+
+<main>
+  <div class="wrap">
+    <section class="block" id="advice">
+      <div class="block-head">
+        <h2>Trip advice</h2>
+        <p id="adviceSub"></p>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="block" id="explore">
+      <div class="block-head">
+        <h2 id="exploreTitle">Things to do</h2>
+        <p>Ranked by a review-weighted rating and distance from the station.</p>
+      </div>
+      <div class="explore">
+        <div class="map-card">
+          <div id="map" role="img" aria-label="Map of the route and the destination station"></div>
+          <div class="map-bar">
+            <div class="seg" role="group" aria-label="Map view">
+              <button type="button" id="viewStation" aria-pressed="true">Around station</button>
+              <button type="button" id="viewRoute" aria-pressed="false">Whole route</button>
+            </div>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+        <div>
+          <div class="filters" id="groups" role="group" aria-label="Filter by type"></div>
+          <div class="toolbar">
+            <span id="count" class="num"></span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <label for="maxDist">Within
+                <select id="maxDist">
+                  <option value="99">any distance</option>
+                  <option value="0.5">500 m</option>
+                  <option value="1">1 km</option>
+                  <option value="2">2 km</option>
+                </select>
+              </label>
+              <label for="sort">Sort
+                <select id="sort">
+                  <option value="score">Best match</option>
+                  <option value="rating">Highest rated</option>
+                  <option value="distance">Nearest</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <ol class="places" id="places"></ol>
+          <button type="button" class="more" id="more" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="layover">
+      <div class="block-head">
+        <h2>Layover planner</h2>
+        <p id="laySub"></p>
+      </div>
+      <div class="lay-summary" id="laySummary"></div>
+      <div class="key">
+        <span><i class="t-walk"></i>Walk</span>
+        <span><i class="t-wait"></i>Wait for opening</span>
+        <span><i class="t-visit"></i>Visit</span>
+        <span><i class="t-buf"></i>15 min buffer</span>
+      </div>
+      <ul class="lay-list" id="layList"></ul>
+      <button type="button" class="more" id="layMore" hidden></button>
+    </section>
+  </div>
+</main>
+
+<footer class="method">
+  <div class="wrap">
+    <div>
+      <h3>Trip advice</h3>
+      <p>Medians and rates per route from <span id="tripCount" class="num"></span> ticket records (<span id="period"></span>). Departure times and weekdays are ranked by <code>0.5 × on-time rate + 0.5 × cheapest price ÷ price</code>. Fares need at least 5 tickets.</p>
+    </div>
+    <div>
+      <h3>Ranking places</h3>
+      <p><code>0.7 × weighted rating + 0.3 × e<sup>−km/1.5</sup></code>. The weighted rating pulls places with few reviews toward the average, the way IMDb ranks films.</p>
+    </div>
+    <div>
+      <h3>Layover maths</h3>
+      <p>Walk there and back at 5 km/h on a route 1.3× the straight-line distance, plus a typical visit length for the place type and a 15-minute buffer.</p>
+    </div>
+    <div>
+      <h3>Similar places</h3>
+      <p>Content-based filtering: TF-IDF vectors of each place's name, type and description, compared with cosine similarity. Top 5 from other stations.</p>
+    </div>
+    <div>
+      <h3>Forecast</h3>
+      <p>One multi-output Gradient Boosting model (scikit-learn) trained on daily totals for Jan–Apr 2024 predicts every day of May. Ranges are 90%.</p>
+    </div>
+    <p class="foot-note">Graduation project · UK railway data, Jan–Apr 2024. Opening hours are missing for about a third of places, so check before you go.</p>
+  </div>
+</footer>
+
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle"></aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="uk.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

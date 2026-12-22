@@ -7,7 +7,8 @@
 31,653 ticket journeys sold between 1 January and 30 April 2024, cleaned in SQL Server, modelled
 into a five-table star schema, forecast for May 2024 and reported in an eight-page Power BI report.
 Everything behind the report runs on a schedule in GitHub Actions: the report reads its tables over
-HTTPS, and its only manual step is a refresh.
+HTTPS, and its only manual step is a refresh. Beside the pipeline the repository holds the project's
+own documents, its presentation and the companion web app.
 
 | | |
 | --- | --- |
@@ -112,7 +113,7 @@ Seven notebooks, each one a step, with the shared code in `pipeline/`:
 02 clean load   raw CSV -> railway_raw -> railway -> six cleaning rules -> clean CSV + audit
 03 model        staging tables -> star schema -> nine assertions
 04 forecast     train Jan-Mar, test April, forecast May 2024 with a 90% range
-05 recommender  the companion site's advice: best time to book, route estimates, similar places
+05 recommender  the companion web app's data: best time to book, route estimates, similar places
 06 publish      five ML tables -> ten CSVs -> manifest -> push to the data repository
 07 verify       acceptance gate, published-file hashes, the report's data path
 ```
@@ -178,6 +179,11 @@ docs/                         the Analysis & Design PDF, the contradictions, the
 images/                       the cover of the Analysis & Design document
 screenshots/                  the eight report pages, as exported
 railway-companion/            the two analysis notebooks, kept as written
+  website/                    the companion web app: index.html, app.js, style.css, uk.js
+Documentation/                the team's documents: the full documentation in English and Arabic,
+                              the infographic, the Phase 1 deliverables
+Presentation/                 the team's presentation, as PDF and as HTML
+Python_Scripts/               the three scripts that built the enrichment files
 report/                       the Power BI Project, rebuilt from the .pbix metadata
 tests/                        the transform rules, the engine, the guardrails, the workflow
 ```
@@ -185,6 +191,18 @@ tests/                        the transform rules, the engine, the guardrails, t
 `data/` is not committed: every run rebuilds it, writing the clean CSV and the enrichment files to
 `data/exports/`, the forecast outputs to `data/exports/forecast/`, and the ten published tables to
 `data/published/` before they are pushed to the data repository.
+
+`Documentation/` and `Presentation/` are the team's own deliverables, kept exactly as they were
+handed in: the full project documentation in English and in Arabic, the Phase 1 deliverables, the
+infographic, and the presentation as both a PDF and a self-contained HTML deck. They are the record
+of the work the pipeline now reproduces.
+
+`Python_Scripts/` holds the three scripts that fetched the station, weather and nearby-place files.
+They are kept for provenance and still carry the absolute paths of the machine they ran on; the
+pipeline pins their output by sha256 instead of re-running them.
+
+`railway-companion/website/` is the companion web app. It reads `data.js` from the same folder, which
+notebook 05 writes on every run, so the app and the notebook cannot drift apart.
 
 ## What is not here
 

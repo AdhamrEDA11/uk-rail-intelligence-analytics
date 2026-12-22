@@ -58,8 +58,8 @@ baseline or accepts five. Not fixed silently.
 
 ## 3. The 14.2% baseline: the method is named in one document and called unrecorded in another
 
-**Side A.** `Documentation/Railway_Intelligence_Phase2(System Analysis & Design).pdf`,
-page 22: "Average error on April (%): Gradient Boosting 11.0; **Weekday average +
+**Side A.** `docs/analysis-and-design.pdf`, the Phase 2 system analysis,
+page 23: "Average error on April (%): Gradient Boosting 11.0; **Weekday average +
 month start 14.2**; Linear Regression 14.6; Random Forest 19.5; Moving Average
 22.2; Seasonal Naive 29.0". The presentation repeats "14.2% - 29.0% average error
 on April".

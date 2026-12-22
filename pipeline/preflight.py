@@ -65,7 +65,7 @@ def run(cfg) -> list[Check]:
             cfg.raw_csv.exists(),
             f"{cfg.raw_csv.name}"
             + (f", {_data_rows(cfg.raw_csv):,} data rows" if cfg.raw_csv.exists() else ""),
-            f"Raw_Data/railway.csv is missing from {cfg.raw_csv.parent}; it ships with the repository.",
+            f"Raw_Data/railway.csv is missing from {cfg.raw_csv.parent}; notebook 01 fetches it from the pinned upstream commit.",
         )
     )
 
@@ -76,7 +76,7 @@ def run(cfg) -> list[Check]:
             rows == cfg.expected_rows,
             f"{rows:,}",
             "The raw file does not match the snapshot this pipeline was built against: "
-            "restore Raw_Data/railway.csv from the repository.",
+            "run notebook 01 (or pipeline/fetch_sources.py) to fetch Raw_Data/railway.csv again.",
         )
     )
 

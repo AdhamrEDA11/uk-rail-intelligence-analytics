@@ -71,9 +71,17 @@ reproduce it (closest 14.51 and 14.95).
 **Verdict.** Side A is more specific and is the project's own document, so the
 method is named after all: a weekday average with a month-start adjustment. But
 the code that produced it is still missing (item 2), so the number cannot be
-recomputed. The other five figures in that sentence do reproduce exactly from
-`model_comparison.csv` (mean MAPE across the seven targets: 11.00, 14.57, 19.51,
-22.23, 28.95), which is why this one stands out.
+recomputed exactly. The other five figures in that sentence do reproduce exactly
+from `model_comparison.csv` (mean MAPE across the seven targets: 11.00, 14.57,
+19.51, 22.23, 28.95), which is why this one stands out.
+
+Tried on 22 Dec: a weekday average taken over Jan-Mar excluding the 1st and 2nd
+of each month, with the 1st and 2nd forecast from their own training averages,
+gives rides MAPE 8.67, MAE 11.47, RMSE 14.65 against the document's 8.58, 11.39,
+14.54. That is the right family of method and the wrong implementation: close
+enough to confirm what it is, not close enough to publish as the same number. So
+the pipeline publishes the five models the notebooks actually produce, and the ML
+page shows five bars until the team either commits the baseline or accepts five.
 
 ## 4. The model script reads weather columns the CSV does not have
 

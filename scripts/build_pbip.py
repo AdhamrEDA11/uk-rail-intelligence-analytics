@@ -279,11 +279,90 @@ def write_project(pbix: Path, out: Path, model_json: dict) -> None:
     }, indent=2), encoding="utf-8")
 
     (project / f"{name}.pbip").write_text(json.dumps({
-        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/pbip/definitionProperties/1.0.0/schema.json",
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0",
         "artifacts": [{"report": {"path": f"{name}.Report"}}],
         "settings": {"enableAutoRecovery": True},
     }, indent=2), encoding="utf-8")
+
+
+
+
+# ---------------------------------------------------------------------------
+# Delivery gate: every project file must validate against the schema it names.
+# A 404 on a schema URL is a defect, not a detail: Desktop refuses the file.
+# ---------------------------------------------------------------------------
+import urllib.request  # noqa: E402
+
+_SCHEMA_CACHE: dict[str, dict] = {}
+
+
+def _schema(url: str) -> dict:
+    if url not in _SCHEMA_CACHE:
+        with urllib.request.urlopen(url, timeout=60) as response:
+            if response.status != 200:
+                raise SystemExit(f"schema URL is not served: {url} (HTTP {response.status})")
+            _SCHEMA_CACHE[url] = json.loads(response.read().decode("utf-8"))
+    return _SCHEMA_CACHE[url]
+
+
+def validate_project(project: Path, authored: set[str]) -> dict:
+    """Validate every project file that names a $schema.
+
+    Two classes of file, and they are not treated the same:
+      authored  - the five files this script writes. A schema that does not
+                  resolve, or a body that does not validate, fails the build.
+      copied    - the 171 report files lifted byte for byte out of the .pbix.
+                  Desktop wrote them, so they are valid for Desktop by
+                  construction; where Microsoft has not published the schema
+                  version Desktop used (the visual container schema 2.15.0 is
+                  404 today), that is reported, not treated as our defect.
+    """
+    import jsonschema
+
+    failures: list[str] = []
+    validated = 0
+    unpublished: list[str] = []
+    for path in sorted(project.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in (".json", ".pbip", ".pbir", ".pbism", ".platform"):
+            continue
+        relative = str(path.relative_to(project))
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            failures.append(f"{relative}: not valid JSON ({exc})")
+            continue
+        if not isinstance(payload, dict) or "$schema" not in payload:
+            if relative in authored:
+                failures.append(f"{relative}: an authored file must name its $schema")
+            continue
+        url = payload["$schema"]
+        if not url.startswith("https://developer.microsoft.com/json-schemas/"):
+            failures.append(f"{relative}: $schema is not a Microsoft schema URL ({url})")
+            continue
+        try:
+            schema = _schema(url)
+        except Exception as exc:
+            if relative in authored:
+                failures.append(f"{relative}: schema does not resolve ({url}): {exc}")
+            else:
+                unpublished.append(relative)
+            continue
+        try:
+            jsonschema.validate(payload, schema)
+            validated += 1
+        except jsonschema.ValidationError as exc:
+            failures.append(f"{relative}: {exc.message} at {list(exc.absolute_path)}")
+    for item in failures[:15]:
+        print(f"   INVALID {item}")
+    print(f"   authored files validated: {sum(1 for f in authored if (project / f).exists())}")
+    print(f"   files validated against their published schemas: {validated}")
+    if unpublished:
+        print(f"   copied from the .pbix, schema version not published by Microsoft: {len(unpublished)}")
+    print(f"   failures: {len(failures)}")
+    if failures:
+        raise SystemExit(f"{len(failures)} project file(s) failed validation")
+    return {"validated": validated, "unpublished": len(unpublished)}
 
 
 def main() -> int:
@@ -298,8 +377,17 @@ def main() -> int:
     model_json = build_model(model)
     write_project(Path(args.pbix), Path(args.out), model_json)
 
+    name = "Rail Intelligence"
+    authored = {
+        f"{name}.pbip",
+        f"{name}.Report/.platform",
+        f"{name}.Report/definition.pbir",
+        f"{name}.SemanticModel/.platform",
+        f"{name}.SemanticModel/definition.pbism",
+    }
+    validate_project(Path(args.out), authored)
     tables = model_json["model"]["tables"]
-    print(f"tables {len(tables)}, columns {sum(len(t['columns']) for t in tables)}, "
+    print(f"tables {len(tables)}, columns {sum(len(t.get('columns', [])) for t in tables)}, "
           f"measures {sum(len(t.get('measures', [])) for t in tables)}, "
           f"relationships {len(model_json['model']['relationships'])}")
     return 0

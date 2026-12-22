@@ -120,3 +120,18 @@ Project: `scripts/build_pbip.py` rebuilds the model from the .pbix's own metadat
 tables and copies the 171 report files byte for byte. Ten queries repointed at
 https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/.
 The original .pbix is never modified.
+
+## The .pbip schema (22 Dec, after the first delivery failed to open)
+
+The first project file carried
+`.../fabric/item/pbip/definitionProperties/1.0.0/schema.json`, which does not
+exist; Desktop refused the file with "Expected '$schema' property ... to follow
+patterns ^https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.[0-9]+/[0-9]+/schema.json$".
+The correct URL is `.../fabric/pbip/pbipProperties/1.0.0/schema.json`.
+
+`build_pbip.py` now validates every project file against the schema it names
+before the folder is delivered, and fails the build if an authored file's schema
+does not resolve or its body does not validate. 5 authored files validate, 13
+copied files validate, and 151 copied files name a schema version Microsoft has
+not published (visual container 2.15.0 is a 404 today) - those are Desktop's own
+bytes, copied verbatim, and are reported rather than rewritten.

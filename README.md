@@ -4,8 +4,9 @@ Everything behind the dashboard runs on its own, on a schedule, in the cloud.
 The only thing that stays on a laptop is the Power BI report, and its only manual
 step is a refresh.
 
-**The dashboard:** [`dashboard/`](dashboard/) holds the report exported to PDF, so
-it can be read without Power BI, beside the model source it is built from.
+**[The dashboard, as a PDF](dashboard/Rail-Intelligence-Dashboard.pdf)** - the
+report exported from the Power BI service, 8 pages, readable without Power BI.
+The same folder holds the model source it runs on.
 
 ```
 GitHub Actions, daily 01:00 UTC  (or Run workflow)

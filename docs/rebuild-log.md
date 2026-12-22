@@ -135,3 +135,21 @@ does not resolve or its body does not validate. 5 authored files validate, 13
 copied files validate, and 151 copied files name a schema version Microsoft has
 not published (visual container 2.15.0 is a 404 today) - those are Desktop's own
 bytes, copied verbatim, and are reported rather than rewritten.
+
+## The M bug (22 Dec, after the second open failed)
+
+`{"station_name", text}` is not valid M: a primitive type literal must be written
+`type text`, otherwise the name is parsed as an identifier and Power BI answers
+"The name 'text' wasn't recognized". Six of the ten queries failed on it. The
+generator now emits `type <name>` for every primitive and `Int64.Type` unchanged,
+and uses QuoteStyle.Csv on all ten (None would split fields containing commas).
+
+The delivery gate now lints every partition expression as M: bare primitive names
+in a TransformColumnTypes list, unknown type literals, any Encoding other than
+65001 (the published files are UTF-8), any QuoteStyle other than Csv, a leftover
+File.Contents or Sql.Database, and unbalanced brackets. A lint problem fails the
+build.
+
+Why the earlier verification missed it: it applied the transformations in Python,
+which checks the data, not the M. That gap is what the lint closes. The remaining
+honest limit: no M engine runs these expressions before delivery.

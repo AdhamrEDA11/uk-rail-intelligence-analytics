@@ -69,11 +69,14 @@ ML_TABLES = ["ml_may_summary", "ml_class_demand", "ml_model_comparison",
 
 
 def csv_query(table: str) -> str:
-    types = ", ".join(f'{{"{name}", {kind}}}' for name, kind in TYPES[table])
+    types = ", ".join(
+        f'{{"{name}", {"Int64.Type" if kind == "Int64.Type" else "type " + kind}}}'
+        for name, kind in TYPES[table]
+    )
     return (
         "let\n"
         f'    Source = Csv.Document(Web.Contents("{BASE}/{table}.csv"),'
-        '[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.None]),\n'
+        '[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n'
         '    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n'
         f'    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{{types}}})\n'
         "in\n"
@@ -86,6 +89,8 @@ def repoint_ml(expression: str, table: str) -> str:
     pattern = r'File\.Contents\("[^"]*"\)'
     replacement = f'Web.Contents("{BASE}/{table}.csv")'
     new, count = re.subn(pattern, replacement, expression)
+    new = re.sub(r"Encoding=\d+", "Encoding=65001", new)
+    new = re.sub(r"QuoteStyle=QuoteStyle\.\w+", "QuoteStyle=QuoteStyle.Csv", new)
     if count != 1:
         raise SystemExit(f"{table}: expected one File.Contents call, found {count}")
     return new
@@ -245,8 +250,8 @@ def write_project(pbix: Path, out: Path, model_json: dict) -> None:
         shutil.rmtree(project)
     report_dir = project / f"{name}.Report"
     model_dir = project / f"{name}.SemanticModel"
-    report_dir.mkdir(parents=True)
-    model_dir.mkdir(parents=True)
+    report_dir.mkdir(parents=True, exist_ok=True)
+    model_dir.mkdir(parents=True, exist_ok=True)
 
     with zipfile.ZipFile(pbix) as archive:
         for entry in archive.namelist():
@@ -304,6 +309,59 @@ def _schema(url: str) -> dict:
                 raise SystemExit(f"schema URL is not served: {url} (HTTP {response.status})")
             _SCHEMA_CACHE[url] = json.loads(response.read().decode("utf-8"))
     return _SCHEMA_CACHE[url]
+
+
+
+
+# ---------------------------------------------------------------------------
+# M lint. The queries are never executed by an M engine before delivery, so the
+# only defence against a syntax error is to read them the way the engine would.
+# The failure this exists for: {"station_name", text} - a bare primitive name is
+# parsed as an identifier, and Power BI answers "The name 'text' wasn't
+# recognized". It must be `type text`.
+# ---------------------------------------------------------------------------
+PRIMITIVES = {
+    "text", "number", "date", "time", "datetime", "datetimezone", "duration",
+    "logical", "binary", "any", "null", "type", "none",
+}
+TYPE_PAIR = re.compile(r'\{"([^"]+)",\s*([^{}]+?)\s*\}')
+
+
+def lint_m(expression: str, table: str) -> list[str]:
+    problems: list[str] = []
+
+    # every type literal inside a TransformColumnTypes list
+    for call in re.finditer(r"Table\.TransformColumnTypes\(.*?\}\s*\}\)", expression, re.S):
+        for column, type_text in TYPE_PAIR.findall(call.group(0)):
+            literal = type_text.strip()
+            if literal in PRIMITIVES:
+                problems.append(f"{table}: {{\"{column}\", {literal}}} must be `type {literal}`")
+            elif literal.startswith("type "):
+                if literal[5:].strip() not in PRIMITIVES:
+                    problems.append(f"{table}: unknown type `{literal}` for {column}")
+            elif not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*\.[A-Za-z][A-Za-z0-9]*", literal):
+                problems.append(f"{table}: type for {column} is neither `type <name>` nor a value like Int64.Type: {literal!r}")
+
+    # our CSVs are UTF-8 and properly quoted; anything else is a silent corruption
+    for encoding in re.findall(r"Encoding=(\d+)", expression):
+        if encoding != "65001":
+            problems.append(f"{table}: Encoding={encoding}, but the published file is UTF-8 (65001)")
+    for quote in re.findall(r"QuoteStyle=QuoteStyle\.(\w+)", expression):
+        if quote != "Csv":
+            problems.append(f"{table}: QuoteStyle.{quote} - the published CSVs quote fields containing commas")
+    if "File.Contents" in expression:
+        problems.append(f"{table}: still reads File.Contents")
+    if "Sql.Database" in expression:
+        problems.append(f"{table}: still reads Sql.Database")
+    if "Csv.Document" in expression and "Web.Contents" not in expression:
+        problems.append(f"{table}: Csv.Document without Web.Contents")
+
+    # a crude balance check: the engine fails on unbalanced brackets before anything else
+    for opener, closer in (("(", ")"), ("{", "}"), ("[", "]")):
+        if expression.count(opener) != expression.count(closer):
+            problems.append(f"{table}: unbalanced {opener}{closer} "
+                            f"({expression.count(opener)} vs {expression.count(closer)})")
+    return problems
 
 
 def validate_project(project: Path, authored: set[str]) -> dict:
@@ -376,6 +434,15 @@ def main() -> int:
     model = Model(db)
     model_json = build_model(model)
     write_project(Path(args.pbix), Path(args.out), model_json)
+
+    lint_problems: list[str] = []
+    for table in model_json["model"]["tables"]:
+        lint_problems += lint_m(table["partitions"][0]["source"]["expression"], table["name"])
+    print(f"   M lint: {len(model_json['model']['tables'])} expressions read, {len(lint_problems)} problem(s)")
+    for problem in lint_problems:
+        print(f"   M PROBLEM {problem}")
+    if lint_problems:
+        raise SystemExit(f"{len(lint_problems)} M problem(s) in the generated queries")
 
     name = "Rail Intelligence"
     authored = {

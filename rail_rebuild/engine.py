@@ -81,6 +81,15 @@ class SQLServerEngine:
                 "To check the pipeline's logic on a machine without SQL Server, run:\n"
                 "  ./run.sh --engine duckdb"
             ) from exc
+        # Connection pooling hands a closed connection back with whatever
+        # transaction state it had. CREATE / DROP DATABASE are refused inside a
+        # transaction, and a pooled connection has produced exactly that error on
+        # a runner. A pipeline opens a handful of connections; pooling buys it
+        # nothing.
+        try:
+            pyodbc.pooling = False
+        except Exception:  # pragma: no cover - older pyodbc
+            pass
         return pyodbc
 
     # -- lifecycle ---------------------------------------------------------
@@ -108,13 +117,27 @@ class SQLServerEngine:
         finally:
             admin.close()
         if not self.existed:
-            creator = pyodbc.connect(self.connection_string("master"), autocommit=True)
-            try:
-                creator.cursor().execute(f"CREATE DATABASE [{self.database}]")
-            finally:
-                creator.close()
+            self._create_database(pyodbc)
         self.con = pyodbc.connect(self.connection_string(), autocommit=True)
         return self.existed
+
+    def _create_database(self, pyodbc) -> None:
+        """CREATE DATABASE on its own connection, in autocommit, as the first statement.
+
+        SQL Server refuses CREATE DATABASE inside a transaction, and pyodbc's
+        DB-API default is autocommit off. Setting the attribute after connecting,
+        on a connection that has run nothing, is the reliable form; passing
+        autocommit=True to connect() alone was not enough on a runner.
+        """
+        con = pyodbc.connect(self.connection_string("master"))
+        try:
+            con.autocommit = True
+            con.execute(f"CREATE DATABASE [{self.database}]")
+        except pyodbc.Error as exc:
+            if "already exists" not in str(exc):
+                raise EngineError(f"could not create {self.database}: {exc}") from exc
+        finally:
+            con.close()
 
     def close(self) -> None:
         if self.con is not None:
@@ -142,8 +165,9 @@ class SQLServerEngine:
         finally:
             admin.close()
         if exists:
-            dropper = pyodbc.connect(self.connection_string("master"), autocommit=True)
+            dropper = pyodbc.connect(self.connection_string("master"))
             try:
+                dropper.autocommit = True
                 cur = dropper.cursor()
                 cur.execute(
                     f"ALTER DATABASE [{self.database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE"

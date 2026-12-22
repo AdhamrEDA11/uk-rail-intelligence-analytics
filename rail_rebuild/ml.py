@@ -171,8 +171,9 @@ def checks(cfg: Config, out_dir: Path | None = None) -> dict:
     daily = pd.read_csv(out_dir / "ml_daily_actual_and_forecast.csv")
     monthly = pd.read_csv(out_dir / "ml_monthly_totals.csv")
     summary = pd.read_csv(out_dir / "ml_may_summary.csv")
-    actual = daily[daily["type"] == "actual"]
-    forecast = daily[daily["type"] == "forecast"]
+    kind = daily["type"].astype(str).str.lower()
+    actual = daily[kind == "actual"]
+    forecast = daily[kind == "forecast"]
 
     items: list[dict] = []
 
@@ -192,10 +193,11 @@ def checks(cfg: Config, out_dir: Path | None = None) -> dict:
         f"{float(actual['revenue'].sum()):,.0f}",
     )
     check("monthly rows: 4 actual + 1 forecast", len(monthly) == 5, f"{len(monthly)}")
+    monthly_kind = monthly["type"].astype(str).str.lower()
     check(
         "May forecast is in the monthly table",
-        (monthly["type"] == "forecast").sum() == 1,
-        f"{(monthly['type'] == 'forecast').sum()} forecast row(s)",
+        (monthly_kind == "forecast").sum() == 1,
+        f"{(monthly_kind == 'forecast').sum()} forecast row(s)",
     )
     check("summary has rides, tickets, revenue", len(summary) == 3, ", ".join(summary["metric"]))
     failures = [i["check"] for i in items if not i["ok"]]

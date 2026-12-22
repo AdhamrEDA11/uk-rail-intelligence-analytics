@@ -22,7 +22,7 @@ own documents, its presentation and the companion web app.
 
 *The Executive Overview page of the eight-page Power BI report.*
 
-**Dashboard PDF:** [`dashboard/Rail-Intelligence-Dashboard.pdf`](dashboard/Rail-Intelligence-Dashboard.pdf) · Static PDF of the 8-page Power BI report, exported 22 December 2026 from the published report.
+**Dashboard PDF:** [`dashboard/Rail-Intelligence-Dashboard.pdf`](dashboard/Rail-Intelligence-Dashboard.pdf) · The 8-page Power BI report, rendered from the report's own pages on 22 December 2026. It is a page-by-page capture of the live report, not a native Power BI PDF export.
 
 **The question.** A ticket dataset holds the money and the time at once: what was sold, on which
 route, in which class, through which channel, and what happened on the day. Read one row at a time it

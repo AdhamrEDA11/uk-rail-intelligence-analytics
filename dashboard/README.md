@@ -1,8 +1,9 @@
 # The report
 
-**`Rail-Intelligence-Dashboard.pdf` is the artifact**: the report exported from
-the Power BI service, readable without Power BI, the way the other projects in
-this portfolio are published.
+**`Rail-Intelligence-Dashboard.pdf` is the artifact**: the report readable
+without Power BI, the way the other projects in this portfolio are published. It
+is rendered from the report's own eight pages, captured on 22 December 2026, not
+a native Power BI PDF export.
 
 Beside it:
 

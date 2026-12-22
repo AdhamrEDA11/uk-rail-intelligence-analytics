@@ -8,8 +8,8 @@ branch, so a run today and a run in six months build the same numbers.
 A file whose sha256 does not match stops the run. Silent drift in an input is
 worse than a red build.
 
-    python scripts/fetch_sources.py            # fetch what is missing or wrong
-    python scripts/fetch_sources.py --check    # verify only, download nothing
+    python pipeline/fetch_sources.py            # fetch what is missing or wrong
+    python pipeline/fetch_sources.py --check    # verify only, download nothing
 """
 from __future__ import annotations
 

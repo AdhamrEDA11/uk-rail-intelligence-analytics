@@ -5,7 +5,7 @@ URL the report uses, and compares its sha256 with the one the run recorded. If
 the raw endpoint is still serving the previous commit, it retries for a couple of
 minutes before failing: a cache is not a drift, but a file that never matches is.
 
-    python scripts/verify_published.py
+    python pipeline/verify_published.py
 """
 from __future__ import annotations
 

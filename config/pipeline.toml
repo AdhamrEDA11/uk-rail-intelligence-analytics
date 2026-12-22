@@ -18,7 +18,7 @@ vendor_dir   = "vendor/wheels"                        # offline wheels for pyodb
 # The shipped target is SQL Server: the PBIX connects to it and the project's
 # documents name it. duckdb exists only as a local harness, for running the same
 # SQL files on a machine with no SQL Server (see README "Engines").
-engine = "sqlserver"        # sqlserver | duckdb   (./run.sh --engine duckdb to override)
+engine = "sqlserver"        # sqlserver | duckdb   (notebook 02 overrides it with cfg.with_engine("duckdb"))
 
 # The rebuild writes here, not into the project's own database. Change this one
 # line to promote the output; the guard below stops an accidental overwrite.

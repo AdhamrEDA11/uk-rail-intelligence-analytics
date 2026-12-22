@@ -15,12 +15,24 @@ It is not produced by any committed code. `01_forecasting.ipynb` defines two
 baselines, Seasonal Naive and Moving Average, and neither reports 14.2; the
 notebook, `outputs/` and `README` contain no occurrence of the number at all.
 
-**Status: legacy figure, method unrecorded.** It stays in the documents as the
-number they carry. It is not a target, and no parameter in this repository is set
-to reproduce it. Twelve plausible definitions of the metric were tried against
-the same data and the same split, and none of them lands on 14.2%, so the figure
-cannot be reconstructed from the data without knowing the method behind it. That
-question stays open; it is not answered by choosing a definition that fits.
+**Status: legacy figure, method named later, code still missing.** It stays in
+the documents as the number they carry. It is not a target, and no parameter in
+this repository is set to reproduce it. Twelve plausible definitions of the
+metric were tried against the same data and the same split, and none of them
+lands on 14.2%, so the figure cannot be reconstructed from the data without
+knowing the method behind it. That question stays open; it is not answered by
+choosing a definition that fits.
+
+One correction to the paragraph above, added 22 Dec after reading the source
+documents more closely. `docs/contradictions.md` item 3 shows the method is not
+wholly unrecorded after all: `Documentation/Railway_Intelligence_Phase2(System
+Analysis & Design).pdf`, page 22, prints the 14.2 beside its own method name,
+"Weekday average + month start". So the family is known even though the cell that
+computed it was never committed. A weekday average taken over January-March with
+the 1st and 2nd of each month held out gives rides MAE 11.47, RMSE 14.65 and
+MAPE 8.67 against the document's 11.39, 14.54 and 8.58: the right family, the
+wrong implementation. Nothing above changes because of it. The pipeline still
+publishes the five models the code produces, and 14.2 is still not a target.
 
 ## What the committed code produces
 

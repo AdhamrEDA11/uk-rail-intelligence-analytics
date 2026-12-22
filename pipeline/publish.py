@@ -62,7 +62,7 @@ TABLES: dict[str, list[tuple[str, str]]] = {
     ],
 }
 
-# The five ML tables are written by rail_rebuild/ml.py, not queried from the
+# The five ML tables are written by pipeline/ml.py, not queried from the
 # database; they are listed here so the manifest covers every published file.
 ML_TABLES = [
     "ml_may_summary", "ml_class_demand", "ml_model_comparison",

@@ -84,7 +84,7 @@ def load(engine, cfg: Config) -> dict[str, int]:
     for table, mapping in STAGING.items():
         path = sources[table]
         if not path.exists():
-            raise EnrichError(f"{path} is missing: run scripts/fetch_sources.py first")
+            raise EnrichError(f"{path} is missing: run pipeline/fetch_sources.py first")
         columns = [col for _, col in mapping]
         ddl = ", ".join(f"[{col}] VARCHAR(500) NULL" for col in columns)
         engine.execute(f"DROP TABLE IF EXISTS dbo.{table}")

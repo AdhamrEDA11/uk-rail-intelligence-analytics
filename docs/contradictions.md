@@ -36,7 +36,7 @@ Power Query expressions and its embedded table data).
 
 **Verdict.** Side B is the reproducible one; side A was assembled by hand in a
 Downloads folder. The pipeline now derives the five report tables from the
-notebook outputs by code (`rail_rebuild/ml.py`, mapping documented in the module),
+notebook outputs by code (`pipeline/ml.py`, mapping documented in the module),
 so the report's shape is reproducible. Nothing in the repository recorded the
 hand step, which is why the report could never be refreshed from a clean clone.
 
@@ -94,7 +94,7 @@ page shows five bars until the team either commits the baseline or accepts five.
 **Verdict.** Neither is wrong; the mapping happened in the SSMS Import Wizard and
 was recorded nowhere. Anyone re-importing the CSV by hand gets different column
 names and the model script fails. The rebuild writes the mapping down
-(`rail_rebuild/enrich.py`) and asserts the upstream headers, so a change upstream
+(`pipeline/enrich.py`) and asserts the upstream headers, so a change upstream
 stops the run instead of producing a silently empty column.
 
 ## 5. The cleaning script updates a table it never creates

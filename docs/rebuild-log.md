@@ -1,5 +1,11 @@
 # Rebuild log
 
+> **Paths in this log are the phase-1 ones.** It was written on 20 December, before
+> the 22 December restructure, so it names `./run.sh`, `scripts/` and
+> `rail_rebuild/`. Those are now the seven notebooks in `notebooks/` and the
+> modules in `pipeline/`; the commands below are recorded as they were run and
+> have not been rewritten. No number in this file changed in the move.
+
 Evidence for the phase-1 rebuild: what the single command produced, on what, and
 what was checked.
 

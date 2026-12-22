@@ -48,6 +48,7 @@ data/                         rebuilt every run, not committed
   exports/                    the clean CSV and the three enrichment files
   exports/forecast/           the forecast outputs
 docs/                         contradictions.md, baselines.md, rebuild-log.md
+railway-companion/            the team's two analysis notebooks, pinned inputs, kept as written
 report/                       the delivered Power BI Project
 tests/                        the transform rules, the engine, the guardrails, the workflow
 ```
@@ -58,8 +59,10 @@ Nothing below is a number printed for a human to glance at. Any failure stops th
 job and the day is not published.
 
 - `railway_raw` and `railway` both hold 31,653 rows
-- the exported CSV is byte-identical to the committed one
-  (`sha256 361ba151...6ae2d7a4`, 6,672,521 bytes) and its hash matches the pin
+- the exported CSV hashes to the pinned snapshot value
+  (`sha256 361ba151...6ae2d7a4`, 6,672,521 bytes); where a checkout still carries
+  the snapshot copy, the run also compares the two files byte for byte, and where
+  it does not, the pin is the gate and the check says so instead of passing quietly
 - `dim_station` 31, `fact_weather_daily` 3,751, `fact_journey` 31,653,
   `dim_date` 145 days, `station_nearby_places` 703
 - revenue 741,921.00; delayed + cancelled 4,172 (13.18%); refunds 1,118; no

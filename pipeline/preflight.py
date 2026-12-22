@@ -2,7 +2,7 @@
 
 His laptop is not reliably online, so nothing here downloads or installs. It
 looks at what is already there and, when something is missing, says what to do
-about it in one sentence. `./run.sh` runs this first and stops on the first
+about it in one sentence. notebook 02 runs this first and stops on the first
 failure, so the first real run either works or prints one clear line.
 """
 from __future__ import annotations

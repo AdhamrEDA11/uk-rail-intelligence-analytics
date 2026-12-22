@@ -57,7 +57,7 @@ def run_notebooks(cfg: Config, timeout: int = 1800) -> None:
     for name in NOTEBOOKS:
         path = workdir / name
         if not path.exists():
-            raise MLError(f"{path} is missing: run scripts/fetch_sources.py first")
+            raise MLError(f"{path} is missing: run pipeline/fetch_sources.py first")
         result = subprocess.run(
             [
                 sys.executable, "-m", "jupyter", "nbconvert",

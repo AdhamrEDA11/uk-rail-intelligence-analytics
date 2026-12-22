@@ -79,7 +79,7 @@ class SQLServerEngine:
                 "  pip install pyodbc\n"
                 "  and install 'ODBC Driver 17 for SQL Server' on Windows.\n"
                 "To check the pipeline's logic on a machine without SQL Server, run:\n"
-                "  ./run.sh --engine duckdb"
+                "  notebook 02: cfg = cfg.with_engine('duckdb')"
             ) from exc
         # Connection pooling hands a closed connection back with whatever
         # transaction state it had. CREATE / DROP DATABASE are refused inside a

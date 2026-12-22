@@ -35,6 +35,7 @@ class Config:
     expected_raw_sha256: str
     allow_production: bool
     sql_dir: Path
+    publish_dir: Path
 
     @property
     def iso_csv(self) -> Path:
@@ -110,6 +111,7 @@ def load(path: str | Path = None) -> Config:
         expected_raw_sha256=str(audit.get("expected_raw_sha256", "")),
         allow_production=False,
         sql_dir=root / "sql",
+        publish_dir=p((raw.get("publish", {}) or {}).get("dir", "build/published")),
     )
 
 

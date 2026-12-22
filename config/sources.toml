@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Every file the pipeline pulls from outside, pinned by commit and sha256.
+#
+# The project's own repository (Youseff-Elgabry/UK_Train_Rides_Project) holds
+# the raw dataset, the three enrichment outputs and the two notebooks. They are
+# read from one pinned commit, never from a branch, so a run in six months builds
+# the same numbers. A file whose hash does not match stops the run: silent drift
+# in an input is worse than a red build.
+# ---------------------------------------------------------------------------
+
+[upstream]
+owner  = "Youseff-Elgabry"
+repo   = "UK_Train_Rides_Project"
+commit = "ac1c158e78626ee72177e263dd7760b44ba16ed3"
+
+# local path in this repo  =  path in the upstream repo
+[[files]]
+path   = "Raw_Data/railway.csv"
+sha256 = "d8f69e8cfe5a981b0a2d8a57b21e1d5c6069c845a030d2f4fa02085756abe051"
+
+[[files]]
+path   = "Clean_Data/Stations.csv"
+sha256 = "ca4b4c0c52d2e32ebceefedbcc3fe93a4482ed58230cae21870f0c2d3571c05e"
+
+[[files]]
+path   = "Clean_Data/Weather.csv"
+sha256 = "86c55d5b973e05548ebd14ae96636d6a4759d623c4fc3c5f745f6c86ee57ec66"
+
+[[files]]
+path   = "Clean_Data/uk_stations_nearby_places.csv"
+sha256 = "eec1a99489e38b23b68da79547cd1ee054a0557e30292b36c4fef2b753798952"
+
+[[files]]
+path   = "railway-companion/01_forecasting.ipynb"
+sha256 = "02ba022b2ec6403cbf041ef0a23edb7dc55f2fbe1ad237002f3175dd57c28aa7"
+
+[[files]]
+path   = "railway-companion/02_recommender.ipynb"
+sha256 = "cacac03409cafae3a5260011329b9611df9db03ec2513960cd1a1d6f0625c1c4"
+
+[[files]]
+path   = "railway-companion/data/category_groups.csv"
+sha256 = "243b0c0e28c52d3d08b0d240e8f27f65b75ef1198c5f98fde6e66b6682d83c8e"
+
+[[files]]
+path   = "railway-companion/data/groups.csv"
+sha256 = "f9473df84053c4995eee39de46373d3a8d1197e240a1eccd463f79a561e3a38e"

@@ -54,3 +54,10 @@ expected_raw_sha256 = "d8f69e8cfe5a981b0a2d8a57b21e1d5c6069c845a030d2f4fa0208575
 # SHA-256 of the committed Railway_Cleaned.csv. The acceptance gate: if the
 # pipeline ever stops reproducing this file byte for byte, the run fails.
 expected_csv_sha256 = "361ba151713b4ef7110b91c294f824e6a34b90a17d4a6afda16e329c6ae2d7a4"
+
+[publish]
+# Where the run assembles the ten tables the report reads, before they are
+# pushed to the data repository (AdhamrEDA11/rail-intelligence-data).
+dir = "build/published"
+repository = "AdhamrEDA11/rail-intelligence-data"
+branch = "main"

@@ -1,0 +1,115 @@
+name: pipeline
+
+# Pull, clean, model, predict, publish: the whole chain, on a schedule, with no
+# human in it. Adham's laptop only ever opens the report.
+#
+# Nothing here needs a secret except the deploy key that lets this repository
+# write the published tables into AdhamrEDA11/rail-intelligence-data. The SQL
+# Server is a throwaway container; the data it lands on is public.
+on:
+  schedule:
+    - cron: "0 3 * * *"      # 03:00 UTC, 05:00 Cairo, every day
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    name: Rebuild, model, publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "RailwayRebuild1!"
+          MSSQL_PID: "Developer"
+        ports:
+          - 1433:1433
+
+    env:
+      # The container is a throwaway: a password that is in the workflow on
+      # purpose, never a repository secret.
+      RAILWAY_DB_DRIVER: ODBC Driver 18 for SQL Server
+      RAILWAY_DB_SERVER: localhost,1433
+      RAILWAY_DB_USER: sa
+      RAILWAY_DB_PASSWORD: RailwayRebuild1!
+      RAILWAY_DB_TRUSTED: "no"
+      RAILWAY_DB_TRUST_CERT: "yes"
+      RAILWAY_DB_TARGET: Railway_UK
+      RAIL_DATA_REMOTE: git@github.com:AdhamrEDA11/rail-intelligence-data.git
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the ODBC driver and the Python packages
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          # The armored key goes straight into trusted.gpg.d: gpg --dearmor wants a
+          # terminal it does not have on a runner.
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
+          echo "deb [arch=amd64] https://packages.microsoft.com/ubuntu/${VERSION_ID}/prod ${VERSION_CODENAME} main" | sudo tee /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 unixodbc-dev
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet -r requirements.txt
+          python -c "import pyodbc; print('drivers:', pyodbc.drivers())"
+
+      - name: Fetch the pinned inputs
+        run: python scripts/fetch_sources.py
+
+      - name: Wait for SQL Server
+        run: python scripts/wait_for_sqlserver.py --timeout 300
+
+      - name: Prepare the deploy key
+        env:
+          RAIL_DATA_DEPLOY_KEY: ${{ secrets.RAIL_DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$RAIL_DATA_DEPLOY_KEY" > ~/.ssh/rail_data
+          chmod 600 ~/.ssh/rail_data
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          echo "GIT_SSH_COMMAND=ssh -i $HOME/.ssh/rail_data -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+
+      - name: Run the pipeline and publish
+        # --allow-production is right here and only here: the "production"
+        # database is the throwaway container this job creates and destroys, and
+        # the project's own database name is the one the documents and the
+        # original queries use.
+        run: python -m rail_rebuild all --push --allow-production
+
+      - name: Acceptance gate (data layer)
+        run: python scripts/verify_acceptance.py --expected-checks 13
+
+      - name: Verify what the report will read
+        run: python scripts/verify_published.py
+
+      - name: Keep the run record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ github.run_id }}
+          path: |
+            build/run.json
+            build/audit.json
+            build/published/manifest.json
+          if-no-files-found: warn

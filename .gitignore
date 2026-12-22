@@ -1,3 +1,12 @@
 build/
 __pycache__/
 *.pyc
+
+# Fetched from the upstream repository at a pinned commit by
+# scripts/fetch_sources.py, and produced by the run. The repository holds code.
+Raw_Data/
+Clean_Data/
+railway-companion/data/
+railway-companion/outputs/
+railway-companion/models/
+railway-companion/website/data.js

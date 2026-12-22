@@ -8,9 +8,9 @@ decision for the team.
 
 Found by reading: `README.md`, `SQL/SQLQuery1(railway_cleaning).sql`,
 `SQL/SQLQuery2(Model).sql`, both notebooks, the three scripts in `Python_Scripts/`,
-the four PDFs in `Documentation/`, the presentation, and the model inside
-`Dashboard/Rail_Intelligence_Dashboard.pbix` (read directly, including its ten
-Power Query expressions and its embedded table data).
+the PDFs in `Documentation/`, the presentation, and the model inside the Power BI
+file kept on Drive, `Rail_Intelligence_Dashboard.pbix` (read directly, including
+its ten Power Query expressions and its embedded table data).
 
 ---
 
@@ -43,8 +43,9 @@ hand step, which is why the report could never be refreshed from a clean clone.
 ## 2. The dashboard shows six models; the code produces five
 
 **Side A.** `ml_model_comparison` in the PBIX holds 42 rows: six models × seven
-targets, including `Weekday average + month start`. The presentation says "Six
-models compared on April".
+targets, including `Weekday average + month start`. The presentation said "Six
+models compared on April" before the 22 December rebuild; the rebuilt deck says
+"Five models compared on April".
 
 **Side B.** `railway-companion/outputs/model_comparison.csv` holds 35 rows: five
 models (Linear Regression, Random Forest, Gradient Boosting, Seasonal Naive,
@@ -56,32 +57,34 @@ committed, or it was computed elsewhere. The pipeline publishes the five that th
 code produces; the ML page will show five bars until the team either commits that
 baseline or accepts five. Not fixed silently.
 
-## 3. The 14.2% baseline: the method is named in one document and called unrecorded in another
+## 3. The 14.2% baseline: named in the Power BI file, absent from every rebuilt document
 
-**Side A.** `docs/analysis-and-design.pdf`, the Phase 2 system analysis,
-page 23: "Average error on April (%): Gradient Boosting 11.0; **Weekday average +
-month start 14.2**; Linear Regression 14.6; Random Forest 19.5; Moving Average
-22.2; Seasonal Naive 29.0". The presentation repeats "14.2% - 29.0% average error
-on April".
+**Side A.** The PBIX's model comparison, on the Machine Learning page: "Average
+error on April (%): Gradient Boosting 11.0; **Weekday average + month start
+14.2**; Linear Regression 14.6; Random Forest 19.5; Moving Average 22.2; Seasonal
+Naive 29.0". The dashboard export made from that page prints the same row.
 
 **Side B.** `docs/baselines.md` (the phase-1 rebuild) records 14.2% as "the legacy
 figure, method unrecorded", and a search of 12 candidate variants could not
-reproduce it (closest 14.51 and 14.95).
+reproduce it (closest 14.51 and 14.95). The rebuilt documents carry only the five
+models the code produces: the full documentation on page 34, the Analysis & Design
+document on page 20, the Arabic documentation on page 33, and the presentation on
+slide 14 of 18, where the baselines read "22.2% - 29.0".
 
-**Verdict.** Side A is more specific and is the project's own document, so the
-method is named after all: a weekday average with a month-start adjustment. But
-the code that produced it is still missing (item 2), so the number cannot be
-recomputed exactly. The other five figures in that sentence do reproduce exactly
+**Verdict.** Side A names the method, so it is a weekday average with a
+month-start adjustment. But the code that produced it is still missing (item 2),
+so the number cannot be recomputed exactly. The other five figures in that sentence do reproduce exactly
 from `model_comparison.csv` (mean MAPE across the seven targets: 11.00, 14.57,
 19.51, 22.23, 28.95), which is why this one stands out.
 
 Tried on 22 Dec: a weekday average taken over Jan-Mar excluding the 1st and 2nd
 of each month, with the 1st and 2nd forecast from their own training averages,
-gives rides MAPE 8.67, MAE 11.47, RMSE 14.65 against the document's 8.58, 11.39,
+gives rides MAPE 8.67, MAE 11.47, RMSE 14.65 against the PBIX's 8.58, 11.39,
 14.54. That is the right family of method and the wrong implementation: close
 enough to confirm what it is, not close enough to publish as the same number. So
-the pipeline publishes the five models the notebooks actually produce, and the ML
-page shows five bars until the team either commits the baseline or accepts five.
+the pipeline publishes the five models the notebooks actually produce, and the
+live report shows five bars; the PBIX keeps the sixth row until the team either
+commits that baseline or accepts five.
 
 ## 4. The model script reads weather columns the CSV does not have
 

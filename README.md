@@ -1,6 +1,6 @@
 [![The cover of the Analysis & Design document](images/00-analysis-and-design.png)](docs/analysis-and-design.pdf)
 
-**[Read the Analysis & Design document (PDF)](docs/analysis-and-design.pdf)** · 33 pages, with the use cases, the data model, the diagrams, the testing and the deployment
+**[Read the Analysis & Design document (PDF)](docs/analysis-and-design.pdf)** · 32 pages, with the use cases, the data model, the diagrams, the testing and the deployment
 
 # UK rail intelligence: four months of ticket journeys, modelled and reported
 
@@ -182,9 +182,9 @@ images/                       the cover of the Analysis & Design document
 screenshots/                  the eight report pages, as exported
 railway-companion/            the two analysis notebooks, kept as written
   website/                    the companion web app: index.html, app.js, style.css, uk.js
-Documentation/                the team's documents: the full documentation in English and Arabic,
-                              the infographic, the Phase 1 deliverables
-Presentation/                 the team's presentation, as PDF and as HTML
+Documentation/                the project documents: the full documentation in English and Arabic,
+                              the infographic as a vector SVG (and a PNG), the Phase 1 deliverables
+Presentation/                 the project presentation, as PDF and as HTML
 Python_Scripts/               the three scripts that built the enrichment files
 report/                       the Power BI Project, rebuilt from the .pbix metadata
 tests/                        the transform rules, the engine, the guardrails, the workflow
@@ -194,10 +194,11 @@ tests/                        the transform rules, the engine, the guardrails, t
 `data/exports/`, the forecast outputs to `data/exports/forecast/`, and the ten published tables to
 `data/published/` before they are pushed to the data repository.
 
-`Documentation/` and `Presentation/` are the team's own deliverables, kept exactly as they were
-handed in: the full project documentation in English and in Arabic, the Phase 1 deliverables, the
-infographic, and the presentation as both a PDF and a self-contained HTML deck. They are the record
-of the work the pipeline now reproduces.
+`Documentation/` and `Presentation/` are the project's documents, rebuilt on 22 December so that
+they describe what the pipeline does: the full project documentation in English (40 pages) and in
+Arabic (39), the Phase 1 deliverables (15 pages), the Analysis & Design document (32 pages), the
+infographic as a vector SVG with a PNG copy, and the presentation (18 slides) as both a PDF and a
+self-contained HTML deck. They are the written record of the work the pipeline reproduces.
 
 `Python_Scripts/` holds the three scripts that fetched the station, weather and nearby-place files.
 They are kept for provenance and still carry the absolute paths of the machine they ran on; the
@@ -212,9 +213,9 @@ notebook 05 writes on every run, so the app and the notebook cannot drift apart.
   PDF, the model source and the project folder.
 - The report has not been opened in Power BI Desktop in this repository's checks. Its data path,
   references, structure and schemas are verified; its rendering is not.
-- A 14.2% baseline that appears in the project's earlier documents has no code behind it. The
-  pipeline publishes the five models the notebooks produce; `docs/baselines.md` records what the
-  figure is and why it is not reproduced.
+- A 14.2% baseline that survives in the Power BI file's Machine Learning page has no code behind
+  it. The pipeline publishes the five models the notebooks produce, and the rebuilt documents print
+  those five; `docs/baselines.md` records what the figure is and why it is not reproduced.
 - The enrichment files are pinned inputs, not re-scraped: they cover a closed historical window and
   the scrapers need live sites.
 

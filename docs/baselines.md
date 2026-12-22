@@ -6,13 +6,15 @@ what the committed code actually produces, so the two are never confused.
 
 ## 14.2% - the legacy figure
 
-14.2% appears as the forecast baseline on the PBIX *Machine Learning* page and in
-four of the project's documents, each one checked page by page:
-`Documentation/Railway_Intelligence_Full_Project_Documentation.pdf` page 32;
-`docs/analysis-and-design.pdf` page 23, the Phase 2 system analysis;
-`Documentation/Railway_Intelligence_Full_Project_Documentation_Arabic.pdf` page 35;
-and `Presentation/Railway_Intelligence_Presentation.pdf` page 14 of 18, as
-"Baselines 14.2% - 29.0".
+14.2% appears as the forecast baseline on the PBIX *Machine Learning* page, and in
+the dashboard export made from that page before the documents were rebuilt. It is
+in no other file now. The documents were rebuilt on 22 December and print the five
+models the code produces, each one checked page by page:
+`Documentation/Railway_Intelligence_Full_Project_Documentation.pdf` page 34;
+`docs/analysis-and-design.pdf` page 20, the Phase 2 system analysis;
+`Documentation/Railway_Intelligence_Full_Project_Documentation_Arabic.pdf` page 33;
+and `Presentation/Railway_Intelligence_Presentation.pdf` page 14 of 18, where the
+baselines read "22.2% - 29.0".
 
 It is not produced by any committed code. `01_forecasting.ipynb` defines two
 baselines, Seasonal Naive and Moving Average, and neither reports 14.2; the
@@ -28,10 +30,10 @@ choosing a definition that fits.
 
 One correction to the paragraph above, added 22 Dec after reading the source
 documents more closely. `docs/contradictions.md` item 3 shows the method is not
-wholly unrecorded after all: `docs/analysis-and-design.pdf`, page 23, prints the
-14.2 beside its own method name,
-"Weekday average + month start". So the family is known even though the cell that
-computed it was never committed. A weekday average taken over January-March with
+wholly unrecorded after all: the PBIX's model comparison holds the 14.2 beside its
+own method name, "Weekday average + month start", and the Analysis & Design
+document printed the same line before it was rebuilt. So the family is known even
+though the cell that computed it was never committed. A weekday average taken over January-March with
 the 1st and 2nd of each month held out gives rides MAE 11.47, RMSE 14.65 and
 MAPE 8.67 against the document's 11.39, 14.54 and 8.58: the right family, the
 wrong implementation. Nothing above changes because of it. The pipeline still

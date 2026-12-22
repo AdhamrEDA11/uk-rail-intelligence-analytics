@@ -111,3 +111,12 @@ matching. What is missing is the runner itself, not the assertions.
   --no-index` was not run on Windows.
 - The PBIX, the notebooks, the site and the enrichment scripts' API calls: out of
   scope for phase 1. The scripts themselves were repointed at the config.
+
+## The report file (22 Dec)
+
+The .pbix stores its report in the new report format (Report/definition/...), not
+the old Layout part a .pbit needs, so the report side is delivered as a Power BI
+Project: `scripts/build_pbip.py` rebuilds the model from the .pbix's own metadata
+tables and copies the 171 report files byte for byte. Ten queries repointed at
+https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/.
+The original .pbix is never modified.

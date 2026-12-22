@@ -134,12 +134,15 @@ def build_tables(cfg: Config, out_dir: Path | None = None) -> dict[str, int]:
     # -- ml_monthly_totals: Jan-Apr actual plus May forecast ------------------
     monthly = pd.read_csv(outputs / "q1_monthly_totals_with_may.csv")
     label = monthly["date"].astype(str)
+    # The report's own values, taken from its embedded table: month_label is the
+    # short month ("Jan" .. "May (forecast)") and type is capitalised. They look
+    # cosmetic and are not: a slicer or a legend filters on them.
     monthly = pd.DataFrame({
-        "month": label.str.replace(" (forecast)", "", regex=False),
+        "month": label,
         "tickets": monthly["tickets"].round().astype("Int64"),
         "revenue": monthly["revenue"].round().astype("Int64"),
-        "type": ["forecast" if "forecast" in value else "actual" for value in label],
-        "month_label": label.str.replace(" (forecast)", "", regex=False),
+        "type": ["Forecast" if "forecast" in value else "Actual" for value in label],
+        "month_label": [value.replace(" 2024", "") for value in label],
         "month_no": range(1, len(monthly) + 1),
     })
     written["ml_monthly_totals"] = _write(
@@ -152,6 +155,7 @@ def build_tables(cfg: Config, out_dir: Path | None = None) -> dict[str, int]:
     bounds = pd.read_csv(outputs / "q2_may_2024_daily_forecast.csv")
     bounds = bounds[["date", "tickets_low", "tickets_high", "revenue_low", "revenue_high"]]
     daily = daily.merge(bounds, on="date", how="left")
+    daily["type"] = daily["type"].str.capitalize()   # "Actual" / "Forecast", as the report has it
     written["ml_daily_actual_and_forecast"] = _write(
         daily, out_dir / "ml_daily_actual_and_forecast.csv",
         ["date", "type", "tickets", "revenue", "tickets_low", "tickets_high",

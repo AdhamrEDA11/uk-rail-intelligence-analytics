@@ -37,11 +37,17 @@ def main() -> int:
     parser.add_argument("--engine", default=None, choices=["sqlserver", "duckdb"])
     parser.add_argument("--expected-rows", type=int, default=None)
     parser.add_argument("--expected-checks", type=int, default=13)
+    parser.add_argument(
+        "--allow-production",
+        action="store_true",
+        help="the database under test is the project's own name, in a throwaway container",
+    )
     args = parser.parse_args()
 
     cfg = config_mod.load(args.config)
     if args.engine:
         cfg = cfg.with_engine(args.engine)
+    cfg = cfg.with_production_allowed(bool(args.allow_production))
     expected_rows = args.expected_rows or cfg.expected_rows
 
     failures: list[str] = []

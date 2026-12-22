@@ -98,7 +98,7 @@ jobs:
         run: python -m rail_rebuild all --push --allow-production
 
       - name: Acceptance gate (data layer)
-        run: python scripts/verify_acceptance.py --expected-checks 13
+        run: python scripts/verify_acceptance.py --expected-checks 13 --allow-production
 
       - name: Verify what the report will read
         run: python scripts/verify_published.py

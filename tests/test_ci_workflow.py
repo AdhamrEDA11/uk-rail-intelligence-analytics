@@ -1,4 +1,4 @@
-"""The pipeline workflow is the automation itself, so its shape is pinned here.
+"""The daily workflow is the automation itself, so its shape is pinned here.
 
 Run: python3 tests/test_ci_workflow.py
 """
@@ -8,7 +8,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOW = ROOT / ".github" / "workflows" / "pipeline.yml"
+WORKFLOW = ROOT / ".github" / "workflows" / "daily.yml"
+NOTEBOOKS = ["01_pull", "02_clean_load", "03_model", "04_forecast",
+             "05_recommender", "06_publish", "07_verify"]
 
 failures: list[str] = []
 
@@ -26,33 +28,26 @@ def main() -> int:
 
     text = WORKFLOW.read_text(encoding="utf-8")
 
-    # It has to run on its own: a schedule is the whole point.
     expect("schedule:" in text, "the workflow must run on a schedule, not only by hand")
     expect("cron:" in text, "the schedule must have a cron expression")
     expect("workflow_dispatch:" in text, "there must be a manual trigger for a first run")
 
-    # And it has to run the whole chain, not just the cleaning.
-    for command in (
-        "python -m rail_rebuild all --push",
-        "python scripts/fetch_sources.py",
-        "python scripts/verify_acceptance.py",
-        "python scripts/verify_published.py",
-    ):
-        expect(command in text, f"the workflow must run: {command}")
+    # every step is a notebook, run in order
+    for name in NOTEBOOKS:
+        expect(f"notebooks/{name}.ipynb" in text, f"the workflow must run notebooks/{name}.ipynb")
+        expect((ROOT / "notebooks" / f"{name}.ipynb").exists(), f"notebooks/{name}.ipynb is missing")
+    order = [text.index(f"notebooks/{name}.ipynb") for name in NOTEBOOKS]
+    expect(order == sorted(order), "the notebooks must run in order")
 
-    # SQL Server is the project's engine and stays in the runner.
+    # no .py step left in the workflow
+    expect("python -m rail_rebuild" not in text, "the old module entry point must be gone")
+
     expect("mcr.microsoft.com/mssql/server" in text, "SQL Server must run as a service container")
 
-    # Exactly one secret: the deploy key that publishes the data repository.
     secrets = [line for line in text.splitlines() if "secrets." in line]
     expect(len(secrets) == 1, f"expected exactly one secret (the deploy key), found {len(secrets)}")
     expect("secrets.RAIL_DATA_DEPLOY_KEY" in text, "the deploy key secret must be the one used")
-
-    # The published tables are data only.
-    expect(
-        "rail-intelligence-data" in text,
-        "the workflow must publish to the data repository",
-    )
+    expect("rail-intelligence-data" in text, "the workflow must publish to the data repository")
 
     if failures:
         print("\n".join(f"FAIL {m}" for m in failures))

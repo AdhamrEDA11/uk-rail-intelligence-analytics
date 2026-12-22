@@ -8,9 +8,9 @@ import datetime as dt
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'pipeline'))
 
-from rail_rebuild import transforms as t  # noqa: E402
+import transforms as t  # noqa: E402
 
 CASES_TIME = [
     ("0:02:01", "12:02:01 AM"),

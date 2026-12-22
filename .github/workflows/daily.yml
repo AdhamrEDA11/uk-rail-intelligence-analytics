@@ -1,11 +1,11 @@
-name: pipeline
+name: daily
 
-# Pull, clean, model, predict, publish: the whole chain, on a schedule, with no
-# human in it. Adham's laptop only ever opens the report.
+# Pull, clean, model, forecast, publish, verify: the seven notebooks, in order,
+# on a schedule, with no human in it. Adham's laptop only ever opens the report.
 #
-# Nothing here needs a secret except the deploy key that lets this repository
-# write the published tables into AdhamrEDA11/rail-intelligence-data. The SQL
-# Server is a throwaway container; the data it lands on is public.
+# One secret: the deploy key that lets this repository write the published tables
+# into AdhamrEDA11/rail-intelligence-data. The SQL Server is a throwaway
+# container; the data it lands on is public.
 on:
   schedule:
     - cron: "0 1 * * *"        # 01:00 UTC, 03:00 Cairo, every day
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pipeline
+  group: daily
   cancel-in-progress: false
 
 jobs:
@@ -46,8 +46,11 @@ jobs:
       RAILWAY_DB_TRUSTED: "no"
       RAILWAY_DB_TRUST_CERT: "yes"
       RAILWAY_DB_TARGET: Railway_UK
+      RAIL_ALLOW_PRODUCTION: "1"
+      RAIL_PUSH: "1"
       RAIL_DATA_REMOTE: git@github.com:AdhamrEDA11/rail-intelligence-data.git
       PYTHONUNBUFFERED: "1"
+      MPLBACKEND: Agg
 
     steps:
       - name: Check out the repository
@@ -73,11 +76,8 @@ jobs:
           python -m pip install --quiet -r requirements.txt
           python -c "import pyodbc; print('drivers:', pyodbc.drivers())"
 
-      - name: Fetch the pinned inputs
-        run: python scripts/fetch_sources.py
-
       - name: Wait for SQL Server
-        run: python scripts/wait_for_sqlserver.py --timeout 300
+        run: python pipeline/wait_for_sqlserver.py --timeout 300
 
       - name: Prepare the deploy key
         env:
@@ -90,18 +90,22 @@ jobs:
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
           echo "GIT_SSH_COMMAND=ssh -i $HOME/.ssh/rail_data -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
 
-      - name: Run the pipeline and publish
-        # --allow-production is right here and only here: the "production"
-        # database is the throwaway container this job creates and destroys, and
-        # the project's own database name is the one the documents and the
-        # original queries use.
-        run: python -m rail_rebuild all --push --allow-production
-
-      - name: Acceptance gate (data layer)
-        run: python scripts/verify_acceptance.py --expected-checks 13 --allow-production
-
-      - name: Verify what the report will read
-        run: python scripts/verify_published.py
+      # The seven steps are notebooks; this runs them in order and stops at the
+      # first one that fails, so a red run names the step.
+      - name: 01 pull
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/01_pull.ipynb
+      - name: 02 clean and load
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/02_clean_load.ipynb
+      - name: 03 model
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/03_model.ipynb
+      - name: 04 forecast
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/04_forecast.ipynb
+      - name: 05 recommender
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/05_recommender.ipynb
+      - name: 06 publish
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/06_publish.ipynb
+      - name: 07 verify
+        run: python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks/07_verify.ipynb
 
       - name: Keep the run record
         if: always()

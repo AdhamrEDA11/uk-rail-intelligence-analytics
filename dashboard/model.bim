@@ -1,0 +1,1164 @@
+{
+  "name": "Rail Intelligence",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "dim_station",
+        "partitions": [
+          {
+            "name": "dim_station",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/dim_station.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"station_key\", Int64.Type}, {\"station_name\", type text}, {\"station_code\", type text}, {\"latitude\", type number}, {\"longitude\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "station_key",
+            "dataType": "int64",
+            "sourceColumn": "station_key",
+            "summarizeBy": "none",
+            "lineageTag": "9a766368-6b3b-4d09-bf12-7582ccff9b49"
+          },
+          {
+            "name": "station_name",
+            "dataType": "string",
+            "sourceColumn": "station_name",
+            "summarizeBy": "none",
+            "lineageTag": "5d9793bc-3093-47c9-bdce-753825e090b7"
+          },
+          {
+            "name": "station_code",
+            "dataType": "string",
+            "sourceColumn": "station_code",
+            "summarizeBy": "none",
+            "lineageTag": "d596b066-2238-4d47-9cae-fdb51fd4ec08"
+          },
+          {
+            "name": "latitude",
+            "dataType": "double",
+            "sourceColumn": "latitude",
+            "summarizeBy": "none",
+            "lineageTag": "760aec09-5f87-4104-a6df-482227a5118b"
+          },
+          {
+            "name": "longitude",
+            "dataType": "double",
+            "sourceColumn": "longitude",
+            "summarizeBy": "none",
+            "lineageTag": "fe84e6a5-3d4c-4026-b9ca-bd3d3464c74c"
+          }
+        ],
+        "lineageTag": "52863d88-d970-4f57-9ffb-78f3a5b10bc2"
+      },
+      {
+        "name": "dim_date",
+        "partitions": [
+          {
+            "name": "dim_date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/dim_date.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"Date\", type date}, {\"Year\", Int64.Type}, {\"Month\", Int64.Type}, {\"DayName\", type text}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "Date",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "formatString": "Long Date",
+            "summarizeBy": "none",
+            "lineageTag": "ac3165bf-ecac-46cc-81d0-351f6aaddbe0"
+          },
+          {
+            "name": "Year",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "summarizeBy": "none",
+            "lineageTag": "78312f81-505d-43c5-8a4a-71a02dfc28cd"
+          },
+          {
+            "name": "Month",
+            "dataType": "int64",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "sortByColumn": "Month No",
+            "lineageTag": "fb2f962b-01de-4c07-a4fe-0df8ea668dc5"
+          },
+          {
+            "name": "DayName",
+            "dataType": "string",
+            "sourceColumn": "DayName",
+            "summarizeBy": "none",
+            "sortByColumn": "Day No",
+            "lineageTag": "b7df463d-f2db-4d7a-b452-d249cc166d26"
+          },
+          {
+            "name": "Month No",
+            "type": "calculated",
+            "expression": "MONTH(dim_date[Date])",
+            "summarizeBy": "sum",
+            "lineageTag": "b00e8e66-d6c8-4915-aae8-40e62a79f6e1"
+          },
+          {
+            "name": "Day No",
+            "type": "calculated",
+            "expression": "WEEKDAY(dim_date[Date], 2)",
+            "summarizeBy": "sum",
+            "lineageTag": "b95b651b-1daf-4022-a24e-ae517d376baa"
+          },
+          {
+            "name": "Is Weekend",
+            "type": "calculated",
+            "expression": "IF(WEEKDAY(dim_date[Date], 2) >= 6, \"Weekend\", \"Weekday\")",
+            "summarizeBy": "none",
+            "lineageTag": "d8a9baaa-4911-4782-8eb3-56cd463dc075"
+          },
+          {
+            "name": "Month Name",
+            "type": "calculated",
+            "expression": "FORMAT(dim_date[Date], \"mmm\")",
+            "summarizeBy": "none",
+            "sortByColumn": "Month No",
+            "lineageTag": "0c4bdae9-004b-4a8c-9193-9b2a631cd1e3"
+          },
+          {
+            "name": "Day Short",
+            "type": "calculated",
+            "expression": "LEFT(dim_date[DayName], 3)",
+            "summarizeBy": "none",
+            "sortByColumn": "Day No",
+            "lineageTag": "06fb1ffc-b256-4867-a1ca-33b97bacc373"
+          }
+        ],
+        "lineageTag": "a36c604e-300c-4e0c-b2da-74fe48831be1"
+      },
+      {
+        "name": "fact_journey",
+        "partitions": [
+          {
+            "name": "fact_journey",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/fact_journey.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"transaction_id\", type text}, {\"purchase_date\", type date}, {\"purchase_time\", type time}, {\"purchase_type\", type text}, {\"payment_method\", type text}, {\"railcard\", type text}, {\"ticket_class\", type text}, {\"ticket_type\", type text}, {\"price\", type number}, {\"dep_station_key\", Int64.Type}, {\"arr_station_key\", Int64.Type}, {\"journey_date\", type date}, {\"dep_time\", type time}, {\"sched_arr_time\", type time}, {\"actual_arr_time\", type time}, {\"delay_minutes\", type number}, {\"journey_status\", type text}, {\"delay_reason\", type text}, {\"refund_requested\", type logical}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "transaction_id",
+            "dataType": "string",
+            "sourceColumn": "transaction_id",
+            "summarizeBy": "none",
+            "lineageTag": "038e22eb-d589-427a-a798-3682da4af302"
+          },
+          {
+            "name": "purchase_date",
+            "dataType": "dateTime",
+            "sourceColumn": "purchase_date",
+            "formatString": "Long Date",
+            "summarizeBy": "none",
+            "lineageTag": "ac92b03f-e776-48d1-83d8-188b40635c4f"
+          },
+          {
+            "name": "purchase_time",
+            "dataType": "dateTime",
+            "sourceColumn": "purchase_time",
+            "formatString": "Long Time",
+            "summarizeBy": "none",
+            "lineageTag": "dc1bd553-63f2-4e26-843d-2bca64fd8e14"
+          },
+          {
+            "name": "purchase_type",
+            "dataType": "string",
+            "sourceColumn": "purchase_type",
+            "summarizeBy": "none",
+            "lineageTag": "54a18ee0-f54c-4e36-8465-02c5931a4b8f"
+          },
+          {
+            "name": "payment_method",
+            "dataType": "string",
+            "sourceColumn": "payment_method",
+            "summarizeBy": "none",
+            "lineageTag": "c24fcde1-1d3f-462e-85dc-bc21a3d46712"
+          },
+          {
+            "name": "railcard",
+            "dataType": "string",
+            "sourceColumn": "railcard",
+            "summarizeBy": "none",
+            "lineageTag": "33f592a3-04bd-4626-93a7-90136f9de0c6"
+          },
+          {
+            "name": "ticket_class",
+            "dataType": "string",
+            "sourceColumn": "ticket_class",
+            "summarizeBy": "none",
+            "lineageTag": "5e5ca700-bda3-4e7d-9078-7a7553bea5d4"
+          },
+          {
+            "name": "ticket_type",
+            "dataType": "string",
+            "sourceColumn": "ticket_type",
+            "summarizeBy": "none",
+            "lineageTag": "1c49764a-2973-49c9-a40a-b88dfdf819fd"
+          },
+          {
+            "name": "price",
+            "dataType": "double",
+            "sourceColumn": "price",
+            "summarizeBy": "sum",
+            "lineageTag": "bd98bada-817b-4875-82fa-0724edaebe1f"
+          },
+          {
+            "name": "dep_station_key",
+            "dataType": "int64",
+            "sourceColumn": "dep_station_key",
+            "summarizeBy": "none",
+            "lineageTag": "d68f0be3-a62a-4539-9e87-f254dea7e71d"
+          },
+          {
+            "name": "arr_station_key",
+            "dataType": "int64",
+            "sourceColumn": "arr_station_key",
+            "summarizeBy": "none",
+            "lineageTag": "45c62aea-0b19-4a15-9844-901a2fc662f8"
+          },
+          {
+            "name": "journey_date",
+            "dataType": "dateTime",
+            "sourceColumn": "journey_date",
+            "formatString": "Long Date",
+            "summarizeBy": "none",
+            "lineageTag": "a8e85509-fcf7-4f71-a89f-e1c37600fbf8"
+          },
+          {
+            "name": "dep_time",
+            "dataType": "dateTime",
+            "sourceColumn": "dep_time",
+            "formatString": "Long Time",
+            "summarizeBy": "none",
+            "lineageTag": "8f551cfb-175c-4ca2-b8b6-e7b7c5729b0f"
+          },
+          {
+            "name": "sched_arr_time",
+            "dataType": "dateTime",
+            "sourceColumn": "sched_arr_time",
+            "formatString": "Long Time",
+            "summarizeBy": "none",
+            "lineageTag": "5f0d4ab9-d97e-4499-8f7d-848d518a6e9a"
+          },
+          {
+            "name": "actual_arr_time",
+            "dataType": "dateTime",
+            "sourceColumn": "actual_arr_time",
+            "formatString": "Long Time",
+            "summarizeBy": "none",
+            "lineageTag": "2fb2e253-0276-4278-b536-c501cdfb980b"
+          },
+          {
+            "name": "delay_minutes",
+            "dataType": "double",
+            "sourceColumn": "delay_minutes",
+            "summarizeBy": "sum",
+            "lineageTag": "20be8d16-02a5-42a4-b137-e400a859b141"
+          },
+          {
+            "name": "journey_status",
+            "dataType": "string",
+            "sourceColumn": "journey_status",
+            "summarizeBy": "none",
+            "lineageTag": "875e1733-28bc-476b-a2b6-bf03722d371c"
+          },
+          {
+            "name": "delay_reason",
+            "dataType": "string",
+            "sourceColumn": "delay_reason",
+            "summarizeBy": "none",
+            "lineageTag": "096ad666-c027-4b55-9ca5-50bec56625ad"
+          },
+          {
+            "name": "refund_requested",
+            "dataType": "boolean",
+            "sourceColumn": "refund_requested",
+            "formatString": "\"TRUE\";\"TRUE\";\"FALSE\"",
+            "summarizeBy": "none",
+            "lineageTag": "c4e495e9-7622-4f7a-9241-bd915780739b"
+          },
+          {
+            "name": "Dep Station",
+            "type": "calculated",
+            "expression": "LOOKUPVALUE(dim_station[station_name], dim_station[station_key], fact_journey[dep_station_key])",
+            "summarizeBy": "none",
+            "lineageTag": "5d8a15a5-1a91-4193-898a-bbf0ff2a6581"
+          },
+          {
+            "name": "Arr Station",
+            "type": "calculated",
+            "expression": "LOOKUPVALUE(dim_station[station_name], dim_station[station_key], fact_journey[arr_station_key])",
+            "summarizeBy": "none",
+            "lineageTag": "074fef68-6bbf-460a-8391-d152e04dd7f9"
+          },
+          {
+            "name": "Route",
+            "type": "calculated",
+            "expression": "fact_journey[Dep Station] & \" to \" & fact_journey[Arr Station]",
+            "summarizeBy": "none",
+            "lineageTag": "35d2e9be-dbc0-446f-b797-19d92a377376"
+          },
+          {
+            "name": "Departure Hour",
+            "type": "calculated",
+            "expression": "HOUR(fact_journey[dep_time])",
+            "summarizeBy": "sum",
+            "lineageTag": "069315a5-df6f-43f7-9e48-1d1df927f8b5"
+          },
+          {
+            "name": "Time Band No",
+            "type": "calculated",
+            "expression": "SWITCH(TRUE(), fact_journey[Departure Hour] < 6, 1, fact_journey[Departure Hour] < 10, 2, fact_journey[Departure Hour] < 15, 3, fact_journey[Departure Hour] < 20, 4, 5)",
+            "summarizeBy": "sum",
+            "lineageTag": "b57ac8cb-6c0b-4858-933a-d23d4af34ca1"
+          },
+          {
+            "name": "Time Band",
+            "type": "calculated",
+            "expression": "SWITCH(fact_journey[Time Band No], 1, \"00\u201305\", 2, \"06\u201309\", 3, \"10\u201314\", 4, \"15\u201319\", \"20\u201323\")",
+            "summarizeBy": "none",
+            "lineageTag": "8e4886d1-fb25-4e8e-9675-3356693dab1c"
+          }
+        ],
+        "lineageTag": "56ef823e-9fd9-402a-b730-01e95449f77e"
+      },
+      {
+        "name": "fact_weather_daily",
+        "partitions": [
+          {
+            "name": "fact_weather_daily",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/fact_weather_daily.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"station_key\", Int64.Type}, {\"weather_date\", type date}, {\"temp_mean_c\", type number}, {\"precip_mm\", type number}, {\"wind_max_kmh\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "station_key",
+            "dataType": "int64",
+            "sourceColumn": "station_key",
+            "summarizeBy": "none",
+            "lineageTag": "60c3ac62-bb5a-474d-8fec-c5dadf6cd4ef"
+          },
+          {
+            "name": "weather_date",
+            "dataType": "dateTime",
+            "sourceColumn": "weather_date",
+            "formatString": "Long Date",
+            "summarizeBy": "none",
+            "lineageTag": "9b8f2a77-8476-4388-b8f1-a8b65855a5d6"
+          },
+          {
+            "name": "temp_mean_c",
+            "dataType": "double",
+            "sourceColumn": "temp_mean_c",
+            "summarizeBy": "sum",
+            "lineageTag": "870b9c53-8c25-4689-9a71-c828f97d1608"
+          },
+          {
+            "name": "precip_mm",
+            "dataType": "double",
+            "sourceColumn": "precip_mm",
+            "summarizeBy": "sum",
+            "lineageTag": "8c44f2a6-6524-456f-b2f5-1f96dd5d4802"
+          },
+          {
+            "name": "wind_max_kmh",
+            "dataType": "double",
+            "sourceColumn": "wind_max_kmh",
+            "summarizeBy": "sum",
+            "lineageTag": "a02568fb-2452-48c4-8545-39dec537ede1"
+          }
+        ],
+        "lineageTag": "3b1eedfa-bff8-4685-ad0a-8b99924e5794"
+      },
+      {
+        "name": "station_nearby_places",
+        "partitions": [
+          {
+            "name": "station_nearby_places",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/station_nearby_places.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\", {{\"nearby_place_id\", Int64.Type}, {\"station_key\", Int64.Type}, {\"place_name\", type text}, {\"category\", type text}, {\"description\", type text}, {\"rating\", type number}, {\"reviews_count\", Int64.Type}, {\"distance_km\", type number}, {\"opening_hours\", type text}, {\"closing_hours\", type text}, {\"maps_url\", type text}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "nearby_place_id",
+            "dataType": "int64",
+            "sourceColumn": "nearby_place_id",
+            "summarizeBy": "none",
+            "lineageTag": "dc3870d9-ed1c-4861-a8eb-b4db7ae1332b"
+          },
+          {
+            "name": "station_key",
+            "dataType": "int64",
+            "sourceColumn": "station_key",
+            "summarizeBy": "none",
+            "lineageTag": "29c1efcd-bb23-40a4-b307-f26c0165833e"
+          },
+          {
+            "name": "place_name",
+            "dataType": "string",
+            "sourceColumn": "place_name",
+            "summarizeBy": "none",
+            "lineageTag": "b1cffdf4-aefd-4394-a830-cd1760402830"
+          },
+          {
+            "name": "category",
+            "dataType": "string",
+            "sourceColumn": "category",
+            "summarizeBy": "none",
+            "lineageTag": "d9f58820-c3da-44f0-8b1a-a502563e54d1"
+          },
+          {
+            "name": "description",
+            "dataType": "string",
+            "sourceColumn": "description",
+            "summarizeBy": "none",
+            "lineageTag": "82020ba2-a25f-4c08-824c-11d0e2c965c4"
+          },
+          {
+            "name": "rating",
+            "dataType": "double",
+            "sourceColumn": "rating",
+            "summarizeBy": "none",
+            "lineageTag": "e2baeef2-46b5-48a3-847a-fabbfccf5dd8"
+          },
+          {
+            "name": "reviews_count",
+            "dataType": "int64",
+            "sourceColumn": "reviews_count",
+            "summarizeBy": "none",
+            "lineageTag": "91c41d55-7fcf-4955-9e3e-10a0112c5f51"
+          },
+          {
+            "name": "distance_km",
+            "dataType": "double",
+            "sourceColumn": "distance_km",
+            "summarizeBy": "none",
+            "lineageTag": "0d0249f8-668c-4252-a0d2-eaab63fb1186"
+          },
+          {
+            "name": "opening_hours",
+            "dataType": "string",
+            "sourceColumn": "opening_hours",
+            "summarizeBy": "none",
+            "lineageTag": "fcfb77ce-458b-4143-a0c1-e86323053867"
+          },
+          {
+            "name": "closing_hours",
+            "dataType": "string",
+            "sourceColumn": "closing_hours",
+            "summarizeBy": "none",
+            "lineageTag": "524e29bd-d6bc-45c4-b0fe-db7f59bcf21f"
+          },
+          {
+            "name": "maps_url",
+            "dataType": "string",
+            "sourceColumn": "maps_url",
+            "summarizeBy": "none",
+            "lineageTag": "a9d0552e-1c8e-4586-a00a-e0af2eb48800"
+          }
+        ],
+        "lineageTag": "b0b3eecd-53db-4d59-bcb0-64a8087e0f55"
+      },
+      {
+        "name": "_Measures_",
+        "partitions": [
+          {
+            "name": "_Measures_",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"i44FAA==\", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),\n    #\"Changed Type\" = Table.TransformColumnTypes(Source,{{\"Column1\", type text}}),\n    #\"Removed Columns\" = Table.RemoveColumns(#\"Changed Type\",{\"Column1\"})\nin\n    #\"Removed Columns\""
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Rides",
+            "expression": "COUNTROWS(fact_journey)",
+            "formatString": "#,0",
+            "lineageTag": "a1f4936e-c5f6-4f99-841b-9ba6b3364154"
+          },
+          {
+            "name": "Total Revenue",
+            "expression": "SUM(fact_journey[price])",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "d294e972-9f60-43f0-8354-4e0284f44765"
+          },
+          {
+            "name": "Avg Price",
+            "expression": "DIVIDE([Total Revenue], [Total Rides])",
+            "formatString": "\"\u00a3\"#,0.00;-\"\u00a3\"#,0.00;\"\u00a3\"#,0.00",
+            "lineageTag": "b6b2a2c8-400a-4917-a568-ddcc123f5454"
+          },
+          {
+            "name": "Delayed Rides",
+            "expression": "CALCULATE([Total Rides], fact_journey[journey_status] = \"Delayed\")",
+            "formatString": "#,0",
+            "lineageTag": "7941c3f9-ab05-4ba6-9103-bfa7f1882f8d"
+          },
+          {
+            "name": "Cancelled Rides",
+            "expression": "CALCULATE([Total Rides], fact_journey[journey_status] = \"Cancelled\")",
+            "formatString": "#,0",
+            "lineageTag": "97a715de-9091-4e06-b9db-33960111ae93"
+          },
+          {
+            "name": "Affected Rides",
+            "expression": "[Delayed Rides] + [Cancelled Rides]",
+            "formatString": "#,0",
+            "lineageTag": "20f57cc6-64e4-405f-89b0-25355cccbb21"
+          },
+          {
+            "name": "Affected %",
+            "expression": "DIVIDE([Affected Rides], [Total Rides])",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%",
+            "lineageTag": "8c423516-bff5-4f58-9987-7e042a9fdf6e"
+          },
+          {
+            "name": "Avg Delay (min)",
+            "expression": "CALCULATE(AVERAGE(fact_journey[delay_minutes]), fact_journey[journey_status] = \"Delayed\")",
+            "formatString": "0.0\" min\"",
+            "lineageTag": "67a893d0-e4fc-4dad-b925-03071c2fe663"
+          },
+          {
+            "name": "Refund Requests",
+            "expression": "CALCULATE([Total Rides], fact_journey[refund_requested] = TRUE())",
+            "formatString": "#,0",
+            "lineageTag": "77d42c4f-1581-4191-ab46-1af6f33bfc34"
+          },
+          {
+            "name": "Last Date",
+            "expression": "CALCULATE(MAX(fact_journey[journey_date]), ALLSELECTED(dim_date))",
+            "formatString": "General Date",
+            "lineageTag": "79235385-7fc0-40f3-adc2-0562d9368a19"
+          },
+          {
+            "name": "Rides MoM",
+            "expression": "\nVAR L = [Last Date]\nVAR CS = DATE(YEAR(L), MONTH(L), 1)\nVAR PS = EDATE(CS, -1)\nVAR C = CALCULATE([Total Rides], dim_date[Date] >= CS, dim_date[Date] <= L)\nVAR P = CALCULATE([Total Rides], dim_date[Date] >= PS, dim_date[Date] < CS)\nRETURN DIVIDE(C - P, P)",
+            "formatString": "\"\u25b2 \"0.0%\" vs previous month\";\"\u25bc \"0.0%\" vs previous month\"",
+            "lineageTag": "64cd9b0e-8b93-4061-aad0-a3ad548f3d34"
+          },
+          {
+            "name": "Revenue MoM",
+            "expression": "\nVAR L = [Last Date]\nVAR CS = DATE(YEAR(L), MONTH(L), 1)\nVAR PS = EDATE(CS, -1)\nVAR C = CALCULATE([Total Revenue], dim_date[Date] >= CS, dim_date[Date] <= L)\nVAR P = CALCULATE([Total Revenue], dim_date[Date] >= PS, dim_date[Date] < CS)\nRETURN DIVIDE(C - P, P)",
+            "formatString": " \"\u25b2 \"0.0%\" vs previous month\";\"\u25bc \"0.0%\" vs previous month\"",
+            "lineageTag": "8a686a70-6618-4e24-9d2c-015f3bcf1b81"
+          },
+          {
+            "name": "Price MoM",
+            "expression": "\nVAR L = [Last Date]\nVAR CS = DATE(YEAR(L), MONTH(L), 1)\nVAR PS = EDATE(CS, -1)\nVAR C = CALCULATE([Avg Price], dim_date[Date] >= CS, dim_date[Date] <= L)\nVAR P = CALCULATE([Avg Price], dim_date[Date] >= PS, dim_date[Date] < CS)\nRETURN DIVIDE(C - P, P)",
+            "formatString": " \"\u25b2 \"0.0%\" vs previous month\";\"\u25bc \"0.0%\" vs previous month\"",
+            "lineageTag": "0f8dd3bc-3590-4727-87d0-71677f59edf4"
+          },
+          {
+            "name": "Affected MoM",
+            "expression": "\nVAR L = [Last Date]\nVAR CS = DATE(YEAR(L), MONTH(L), 1)\nVAR PS = EDATE(CS, -1)\nVAR C = CALCULATE([Affected %], dim_date[Date] >= CS, dim_date[Date] <= L)\nVAR P = CALCULATE([Affected %], dim_date[Date] >= PS, dim_date[Date] < CS)\nRETURN (C - P) * 100",
+            "formatString": " \"\u25b2 \"0.0\" pt vs previous month\";\"\u25bc \"0.0\" pt vs previous month\"",
+            "lineageTag": "64f175da-13f3-476d-ae49-af683eff13df"
+          },
+          {
+            "name": "Refund MoM",
+            "expression": "\nVAR L = [Last Date]\nVAR CS = DATE(YEAR(L), MONTH(L), 1)\nVAR PS = EDATE(CS, -1)\nVAR C = CALCULATE([Refund Requests], dim_date[Date] >= CS, dim_date[Date] <= L)\nVAR P = CALCULATE([Refund Requests], dim_date[Date] >= PS, dim_date[Date] < CS)\nRETURN DIVIDE(C - P, P)",
+            "formatString": " \"\u25b2 \"0.0%\" vs previous month\";\"\u25bc \"0.0%\" vs previous month\"",
+            "lineageTag": "d1341584-ba21-4bc3-97e9-292cf5407ffd"
+          },
+          {
+            "name": "Normal Day Avg",
+            "expression": "\nVAR AllAvg = AVERAGEX(ALLSELECTED(dim_date[Date]), [Total Rides])\nRETURN AVERAGEX(FILTER(ALLSELECTED(dim_date[Date]), [Total Rides] >= 0.6 * AllAvg), [Total Rides])",
+            "lineageTag": "8e924fd3-c3a7-4133-a326-b84233f351e5"
+          },
+          {
+            "name": "Low Day Rides",
+            "expression": "\nVAR A = [Normal Day Avg]\nVAR R = [Total Rides]\nRETURN IF(R < 0.6 * A, R)",
+            "lineageTag": "5f29aa8c-2260-4039-90e2-40250ed4cb9b"
+          },
+          {
+            "name": "Rides Share",
+            "expression": "DIVIDE([Total Rides], CALCULATE([Total Rides], ALLSELECTED(fact_journey)))",
+            "formatString": "#,0%;-#,0%;#,0%",
+            "lineageTag": "2242548b-d405-45e7-a8e4-7b75d04aa0d3"
+          },
+          {
+            "name": "Revenue Share",
+            "expression": "DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED(fact_journey)))",
+            "formatString": "#,0%;-#,0%;#,0%",
+            "lineageTag": "9f26b3a2-6125-4951-ba30-b88dc27e3b7d"
+          },
+          {
+            "name": "Insight 1",
+            "expression": "FORMAT([Affected %], \"0.0%\") & \" of journeys affected\"",
+            "lineageTag": "3cbeff0c-ee0a-42a6-8ae7-b5de4087f841"
+          },
+          {
+            "name": "Insight 2",
+            "expression": "FORMAT(DIVIDE(CALCULATE([Total Revenue], fact_journey[journey_status] <> \"On Time\"), [Total Revenue]), \"0.0%\") & \" of revenue is affected\"",
+            "lineageTag": "3fee0c36-928c-49a8-b9ae-129eedc91520"
+          },
+          {
+            "name": "Insight 3",
+            "expression": "\"Average delay: \" & FORMAT([Avg Delay (min)], \"0.0\") & \" min\"",
+            "lineageTag": "3d2b30cf-3e5e-4028-8113-7e54fc00c02d"
+          },
+          {
+            "name": "Refund Rate",
+            "expression": "DIVIDE([Refund Requests], [Total Rides])",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%",
+            "lineageTag": "4b6f8758-1c46-432f-820b-18471e67b5f3"
+          },
+          {
+            "name": "Affected % (300+)",
+            "expression": "IF([Total Rides] >= 300, [Affected %])",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%",
+            "lineageTag": "820aa95d-9221-45fe-8703-db6155ed6d9e"
+          },
+          {
+            "name": "Avg Temp (\u00b0C)",
+            "expression": "AVERAGE(fact_weather_daily[temp_mean_c])",
+            "formatString": " 0.0\" \u00b0C\"",
+            "lineageTag": "73d896fc-a49f-48c4-941e-e3e23e4ebcab"
+          },
+          {
+            "name": "Avg Rain (mm)",
+            "expression": "AVERAGE(fact_weather_daily[precip_mm])",
+            "formatString": " 0.0\" mm\"",
+            "lineageTag": "e9409482-b6eb-4fc6-993e-0d058569926e"
+          },
+          {
+            "name": "Avg Wind (km/h)",
+            "expression": "AVERAGE(fact_weather_daily[wind_max_kmh])",
+            "formatString": " 0.0\" km/h\"",
+            "lineageTag": "bd9da6ef-c0a5-42b3-a845-1d4f4a547a9c"
+          },
+          {
+            "name": "Weather Delays",
+            "expression": "\nCALCULATE([Affected Rides], FILTER(VALUES(fact_journey[delay_reason]), CONTAINSSTRING(fact_journey[delay_reason], \"weather\")))",
+            "formatString": "#,0",
+            "lineageTag": "52f8afa4-ddcd-4747-be5f-e010d5a672e0"
+          },
+          {
+            "name": "Places Count",
+            "expression": "DISTINCTCOUNT(station_nearby_places[nearby_place_id])",
+            "formatString": "#,0",
+            "lineageTag": "d594ce54-e6d4-432c-a31f-8174f2a373be"
+          },
+          {
+            "name": "Avg Place Rating",
+            "expression": "AVERAGE(station_nearby_places[rating])",
+            "formatString": "#,0.0",
+            "lineageTag": "7d351af2-9ac7-4d5d-8f98-ba03630d5e19"
+          },
+          {
+            "name": "Avg Rating (50+ reviews)",
+            "expression": "IF(SUM(station_nearby_places[reviews_count]) >= 50, [Avg Place Rating])",
+            "formatString": "#,0.0",
+            "lineageTag": "66dc0207-1b3d-424f-a22d-706c4ae9e700"
+          },
+          {
+            "name": "ML Forecast Tickets",
+            "expression": "\nCALCULATE ( SUM ( ml_may_summary[forecast] ), ml_may_summary[metric] = \"tickets\" )",
+            "formatString": "#,0",
+            "lineageTag": "f6f73179-0721-4e30-9e46-11f300102c13"
+          },
+          {
+            "name": "ML Forecast Revenue",
+            "expression": "\nCALCULATE ( SUM ( ml_may_summary[forecast] ), ml_may_summary[metric] = \"revenue\" )",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "65f07504-c2ff-4f32-a33b-4438bc97a920"
+          },
+          {
+            "name": "ML Revenue Range",
+            "expression": "\nVAR lo = CALCULATE ( SUM ( ml_may_summary[low_90] ), ml_may_summary[metric] = \"revenue\" )\nVAR hi = CALCULATE ( SUM ( ml_may_summary[high_90] ), ml_may_summary[metric] = \"revenue\" )\nRETURN FORMAT ( lo, \"\u00a3#,0\" ) & \" \u2013 \" & FORMAT ( hi, \"\u00a3#,0\" )",
+            "lineageTag": "4765b709-e523-49f8-99d9-e2634fbcb818"
+          },
+          {
+            "name": "ML Tickets Error",
+            "expression": "\nFORMAT (\n    CALCULATE (\n        AVERAGE ( ml_model_comparison[MAPE %] ),\n        ml_model_comparison[Model] = \"Gradient Boosting\",\n        ml_model_comparison[Target] = \"tickets\"\n    ),\n    \"0.0\"\n) & \"%\"",
+            "lineageTag": "c8cf37f1-4e0c-4eb5-853f-966325549ddc"
+          },
+          {
+            "name": "ML Actual Revenue",
+            "expression": "\nCALCULATE ( SUM ( ml_daily_actual_and_forecast[revenue] ), ml_daily_actual_and_forecast[type] = \"Actual\" )",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "a7d82753-79a4-4bbf-af9c-6eb3f049f9ca"
+          },
+          {
+            "name": "ML Forecast Revenue Daily",
+            "expression": "\nCALCULATE ( SUM ( ml_daily_actual_and_forecast[revenue] ), ml_daily_actual_and_forecast[type] = \"Forecast\" )",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "c8824f09-79a1-477c-82ab-b41cfaa16329"
+          },
+          {
+            "name": "ML Revenue Low",
+            "expression": "SUM ( ml_daily_actual_and_forecast[revenue_low] )",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "de07491c-33a4-494d-ad8a-9cc186dd0261"
+          },
+          {
+            "name": "ML Revenue High",
+            "expression": "SUM ( ml_daily_actual_and_forecast[revenue_high] )",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "lineageTag": "92a76942-b14b-49c4-b0e9-b747f0a697e2"
+          },
+          {
+            "name": "ML Avg MAPE",
+            "expression": "AVERAGE ( ml_model_comparison[MAPE %] )",
+            "formatString": "#,0.0",
+            "lineageTag": "5f214d1a-cd11-4a34-95e5-966fd2be1c70"
+          },
+          {
+            "name": "ML Ticket Share",
+            "expression": "SUM ( ml_class_demand[share of tickets %] ) / 100",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%",
+            "lineageTag": "efde356d-c7b4-4a64-a8bb-624da8900638"
+          },
+          {
+            "name": "ML Revenue Share",
+            "expression": "SUM ( ml_class_demand[share of revenue %] ) / 100",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%",
+            "lineageTag": "73f0cceb-2664-4f58-af79-6e1d8afacc1f"
+          },
+          {
+            "name": "ML Tickets vs Apr",
+            "expression": "\nVAR apr = CALCULATE(SUM(ml_monthly_totals[tickets]), ml_monthly_totals[month_no] = 4)\nVAR may = CALCULATE(SUM(ml_monthly_totals[tickets]), ml_monthly_totals[month_no] = 5)\nVAR d = DIVIDE(may - apr, apr)\nRETURN IF(d >= 0, \"\u25b2 \", \"\u25bc \") & FORMAT(ABS(d), \"0.0%\") & \" vs Apr\"",
+            "lineageTag": "e60dd40d-a9a6-4740-adc9-172087508740"
+          },
+          {
+            "name": "ML Revenue vs Apr",
+            "expression": "\nVAR apr = CALCULATE(SUM(ml_monthly_totals[revenue]), ml_monthly_totals[month_no] = 4)\nVAR may = CALCULATE(SUM(ml_monthly_totals[revenue]), ml_monthly_totals[month_no] = 5)\nVAR d = DIVIDE(may - apr, apr)\nRETURN IF(d >= 0, \"\u25b2 \", \"\u25bc \") & FORMAT(ABS(d), \"0.0%\") & \" vs Apr\"",
+            "lineageTag": "f96d6af5-fe26-4110-83af-11e101a364e4"
+          }
+        ],
+        "lineageTag": "923c56a4-b4b5-4a0b-b563-499cf515b28d"
+      },
+      {
+        "name": "ml_may_summary",
+        "partitions": [
+          {
+            "name": "ml_may_summary",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/ml_may_summary.csv\"),[Delimiter=\",\", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"metric\", type text}, {\"forecast\", type number}, {\"low_90\", type number}, {\"high_90\", type number}, {\"per_day\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "metric",
+            "dataType": "string",
+            "sourceColumn": "metric",
+            "summarizeBy": "none",
+            "lineageTag": "b8548585-1534-4ea5-8666-4185742d32c2"
+          },
+          {
+            "name": "forecast",
+            "dataType": "double",
+            "sourceColumn": "forecast",
+            "summarizeBy": "sum",
+            "lineageTag": "130ba23f-61d6-47b0-a6d5-0f5b1697a7ed"
+          },
+          {
+            "name": "low_90",
+            "dataType": "double",
+            "sourceColumn": "low_90",
+            "summarizeBy": "sum",
+            "lineageTag": "0d63052e-748c-45ed-b93a-7946d75422ba"
+          },
+          {
+            "name": "high_90",
+            "dataType": "double",
+            "sourceColumn": "high_90",
+            "summarizeBy": "sum",
+            "lineageTag": "bda2b65d-8a41-40aa-a8ca-0915d04012f8"
+          },
+          {
+            "name": "per_day",
+            "dataType": "double",
+            "sourceColumn": "per_day",
+            "summarizeBy": "sum",
+            "lineageTag": "81e2349d-47b3-4201-b934-fb23a5a67640"
+          }
+        ],
+        "lineageTag": "4f25df3c-4275-4154-8cce-d9b8bd5cfa01"
+      },
+      {
+        "name": "ml_class_demand",
+        "partitions": [
+          {
+            "name": "ml_class_demand",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/ml_class_demand.csv\"),[Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"ticket_class\", type text}, {\"tickets\", type number}, {\"revenue\", type number}, {\"share of tickets %\", type number}, {\"share of revenue %\", type number}, {\"avg price (\u00a3)\", type number}, {\"tickets per day\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "ticket_class",
+            "dataType": "string",
+            "sourceColumn": "ticket_class",
+            "summarizeBy": "none",
+            "lineageTag": "2203056f-2e3f-451b-9eba-b452819895fb"
+          },
+          {
+            "name": "tickets",
+            "dataType": "double",
+            "sourceColumn": "tickets",
+            "summarizeBy": "sum",
+            "lineageTag": "fe91ac22-0a51-46c8-98f4-4f074859de69"
+          },
+          {
+            "name": "revenue",
+            "dataType": "double",
+            "sourceColumn": "revenue",
+            "summarizeBy": "sum",
+            "lineageTag": "4e153131-6756-40fb-a62b-460aef0c08b9"
+          },
+          {
+            "name": "share of tickets %",
+            "dataType": "double",
+            "sourceColumn": "share of tickets %",
+            "summarizeBy": "sum",
+            "lineageTag": "80a2f3e0-95da-432e-a980-868112c53ccf"
+          },
+          {
+            "name": "share of revenue %",
+            "dataType": "double",
+            "sourceColumn": "share of revenue %",
+            "summarizeBy": "sum",
+            "lineageTag": "6124bc18-cbff-49da-8952-a96d6ace09c9"
+          },
+          {
+            "name": "avg price (\u00a3)",
+            "dataType": "double",
+            "sourceColumn": "avg price (\u00a3)",
+            "summarizeBy": "sum",
+            "lineageTag": "c278643c-e5c2-4a8b-b8bd-2bd6df6a176d"
+          },
+          {
+            "name": "tickets per day",
+            "dataType": "double",
+            "sourceColumn": "tickets per day",
+            "summarizeBy": "sum",
+            "lineageTag": "ee152d76-d237-4dc4-9cd4-4db4695f8acf"
+          }
+        ],
+        "lineageTag": "447312bf-d57c-4b19-b10d-f63cc5a8e724"
+      },
+      {
+        "name": "ml_model_comparison",
+        "partitions": [
+          {
+            "name": "ml_model_comparison",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/ml_model_comparison.csv\"),[Delimiter=\",\", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"Model\", type text}, {\"Type\", type text}, {\"Target\", type text}, {\"MAE\", type number}, {\"RMSE\", type number}, {\"MAPE %\", type number}, {\"Month total error %\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "Model",
+            "dataType": "string",
+            "sourceColumn": "Model",
+            "summarizeBy": "none",
+            "lineageTag": "26277d13-265c-45a9-a4da-103ca4e136dd"
+          },
+          {
+            "name": "Type",
+            "dataType": "string",
+            "sourceColumn": "Type",
+            "summarizeBy": "none",
+            "lineageTag": "3bfc06b5-4373-48fd-8018-05daab338e0a"
+          },
+          {
+            "name": "Target",
+            "dataType": "string",
+            "sourceColumn": "Target",
+            "summarizeBy": "none",
+            "lineageTag": "d421d5d8-8f1a-404f-8186-8699a4fbf400"
+          },
+          {
+            "name": "MAE",
+            "dataType": "double",
+            "sourceColumn": "MAE",
+            "summarizeBy": "sum",
+            "lineageTag": "2949bf65-8000-4c5c-a9f8-a12243826512"
+          },
+          {
+            "name": "RMSE",
+            "dataType": "double",
+            "sourceColumn": "RMSE",
+            "summarizeBy": "sum",
+            "lineageTag": "d7a16822-e720-4bcb-855f-6124677b2f32"
+          },
+          {
+            "name": "MAPE %",
+            "dataType": "double",
+            "sourceColumn": "MAPE %",
+            "summarizeBy": "sum",
+            "lineageTag": "da54703b-50cc-40bb-b3c7-f4ef9e3debce"
+          },
+          {
+            "name": "Month total error %",
+            "dataType": "double",
+            "sourceColumn": "Month total error %",
+            "summarizeBy": "sum",
+            "lineageTag": "b946c267-5aa2-4c63-9b84-0136cff6e7b1"
+          }
+        ],
+        "lineageTag": "f0b24a74-d76b-416c-b080-24167995a82d"
+      },
+      {
+        "name": "ml_monthly_totals",
+        "partitions": [
+          {
+            "name": "ml_monthly_totals",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/ml_monthly_totals.csv\"),[Delimiter=\",\", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"month\", type text}, {\"tickets\", Int64.Type}, {\"revenue\", Int64.Type}, {\"type\", type text}, {\"month_label\", type text}, {\"month_no\", Int64.Type}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none",
+            "lineageTag": "de09a01d-2bd0-4037-a0bb-d1434f8ea2ea"
+          },
+          {
+            "name": "tickets",
+            "dataType": "int64",
+            "sourceColumn": "tickets",
+            "summarizeBy": "sum",
+            "lineageTag": "34208a5c-be1e-4bee-abad-d38c7ce99850"
+          },
+          {
+            "name": "revenue",
+            "dataType": "int64",
+            "sourceColumn": "revenue",
+            "formatString": "\"\u00a3\"#,0;-\"\u00a3\"#,0;\"\u00a3\"#,0",
+            "summarizeBy": "sum",
+            "lineageTag": "25b572cc-2706-4b83-b621-dc8b619df653"
+          },
+          {
+            "name": "type",
+            "dataType": "string",
+            "sourceColumn": "type",
+            "summarizeBy": "none",
+            "lineageTag": "2cc4657a-ca71-4158-a1a9-16f417e425f6"
+          },
+          {
+            "name": "month_label",
+            "dataType": "string",
+            "sourceColumn": "month_label",
+            "summarizeBy": "none",
+            "sortByColumn": "month_no",
+            "lineageTag": "6a67c2d4-cd54-42a0-a04b-0a3f9cc87129"
+          },
+          {
+            "name": "month_no",
+            "dataType": "int64",
+            "sourceColumn": "month_no",
+            "summarizeBy": "sum",
+            "lineageTag": "27728e4b-e2de-4e48-a214-65478b446815"
+          }
+        ],
+        "lineageTag": "142e5b1d-8ed8-40f6-8756-311c394961a0"
+      },
+      {
+        "name": "ml_daily_actual_and_forecast",
+        "partitions": [
+          {
+            "name": "ml_daily_actual_and_forecast",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": "let\n    Source = Csv.Document(Web.Contents(\"https://raw.githubusercontent.com/AdhamrEDA11/rail-intelligence-data/main/ml_daily_actual_and_forecast.csv\"),[Delimiter=\",\", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{{\"date\", type date}, {\"type\", type text}, {\"tickets\", type number}, {\"revenue\", type number}, {\"tickets_low\", type number}, {\"tickets_high\", type number}, {\"revenue_low\", type number}, {\"revenue_high\", type number}, {\"tickets_standard\", type number}, {\"tickets_first_class\", type number}, {\"revenue_standard\", type number}, {\"revenue_first_class\", type number}})\nin\n    #\"Changed Type\""
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "date",
+            "dataType": "dateTime",
+            "sourceColumn": "date",
+            "formatString": "Long Date",
+            "summarizeBy": "none",
+            "lineageTag": "6ad4ea7e-3678-4ad2-93d9-58422a9886e2"
+          },
+          {
+            "name": "type",
+            "dataType": "string",
+            "sourceColumn": "type",
+            "summarizeBy": "none",
+            "lineageTag": "e75afbc4-268d-4d93-99d1-7019d938770a"
+          },
+          {
+            "name": "tickets",
+            "dataType": "double",
+            "sourceColumn": "tickets",
+            "summarizeBy": "sum",
+            "lineageTag": "0b0c4e01-6795-4b09-95ac-7c8177983924"
+          },
+          {
+            "name": "revenue",
+            "dataType": "double",
+            "sourceColumn": "revenue",
+            "summarizeBy": "sum",
+            "lineageTag": "b6f6b4f3-6844-454f-a313-c9ee8da4ffeb"
+          },
+          {
+            "name": "tickets_low",
+            "dataType": "double",
+            "sourceColumn": "tickets_low",
+            "summarizeBy": "sum",
+            "lineageTag": "4d6e7276-99b9-489d-8ee1-a72a0a67c6bd"
+          },
+          {
+            "name": "tickets_high",
+            "dataType": "double",
+            "sourceColumn": "tickets_high",
+            "summarizeBy": "sum",
+            "lineageTag": "4ce6393c-5929-4614-aa5e-be84997b3c05"
+          },
+          {
+            "name": "revenue_low",
+            "dataType": "double",
+            "sourceColumn": "revenue_low",
+            "summarizeBy": "sum",
+            "lineageTag": "0a51445b-447a-4ad0-9648-14fe915d942b"
+          },
+          {
+            "name": "revenue_high",
+            "dataType": "double",
+            "sourceColumn": "revenue_high",
+            "summarizeBy": "sum",
+            "lineageTag": "fdb7a171-2037-475a-87a0-26b900dc33aa"
+          },
+          {
+            "name": "tickets_standard",
+            "dataType": "double",
+            "sourceColumn": "tickets_standard",
+            "summarizeBy": "sum",
+            "lineageTag": "12ad5fe3-8748-49ea-9c37-26ea13030fb0"
+          },
+          {
+            "name": "tickets_first_class",
+            "dataType": "double",
+            "sourceColumn": "tickets_first_class",
+            "summarizeBy": "sum",
+            "lineageTag": "8a59c3bb-696a-40a3-8d9d-dee48566bf3a"
+          },
+          {
+            "name": "revenue_standard",
+            "dataType": "double",
+            "sourceColumn": "revenue_standard",
+            "summarizeBy": "sum",
+            "lineageTag": "a478d285-8b47-4206-b392-44c589d6d191"
+          },
+          {
+            "name": "revenue_first_class",
+            "dataType": "double",
+            "sourceColumn": "revenue_first_class",
+            "summarizeBy": "sum",
+            "lineageTag": "516be034-db56-4271-96d7-039bf36e1316"
+          }
+        ],
+        "lineageTag": "909fc989-5a87-46f5-a091-f7f8c9d01ecb"
+      }
+    ],
+    "relationships": [
+      {
+        "name": "809d738c-b914-44f8-b672-ffd2c80b7604",
+        "fromTable": "fact_journey",
+        "fromColumn": "arr_station_key",
+        "toTable": "dim_station",
+        "toColumn": "station_key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "e5b0e614-9201-41a9-b742-bb25d8116eb8",
+        "fromTable": "fact_journey",
+        "fromColumn": "dep_station_key",
+        "toTable": "dim_station",
+        "toColumn": "station_key",
+        "crossFilteringBehavior": "oneDirection",
+        "isActive": false
+      },
+      {
+        "name": "61ebc83a-409e-45c4-9866-6d260c553d6b",
+        "fromTable": "fact_journey",
+        "fromColumn": "journey_date",
+        "toTable": "dim_date",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "d32e9fcb-eeac-4a0a-9f11-664897e8cf6c",
+        "fromTable": "fact_weather_daily",
+        "fromColumn": "weather_date",
+        "toTable": "dim_date",
+        "toColumn": "Date",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "cd47b866-a27d-4dbd-a72b-1058a8a3ee66",
+        "fromTable": "station_nearby_places",
+        "fromColumn": "station_key",
+        "toTable": "dim_station",
+        "toColumn": "station_key",
+        "crossFilteringBehavior": "oneDirection"
+      },
+      {
+        "name": "2dc296ac-f132-c8a2-b852-b37f1fa6feae",
+        "fromTable": "fact_weather_daily",
+        "fromColumn": "station_key",
+        "toTable": "dim_station",
+        "toColumn": "station_key",
+        "crossFilteringBehavior": "oneDirection"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"dim_station\", \"dim_date\", \"fact_journey\", \"fact_weather_daily\", \"station_nearby_places\", \"_Measures_\", \"ml_may_summary\", \"ml_class_demand\", \"ml_model_comparison\", \"ml_monthly_totals\", \"ml_daily_actual_and_forecast\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "1"
+      }
+    ]
+  }
+}

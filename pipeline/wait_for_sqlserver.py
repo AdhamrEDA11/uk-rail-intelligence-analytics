@@ -11,10 +11,10 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from rail_rebuild import config as config_mod  # noqa: E402
-from rail_rebuild.engine import SQLServerEngine  # noqa: E402
+import config as config_mod  # noqa: E402
+from engine import SQLServerEngine  # noqa: E402
 
 
 def main() -> int:

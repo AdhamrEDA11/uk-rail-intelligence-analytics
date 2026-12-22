@@ -35,11 +35,7 @@ def fetch(url: str, attempts: int = 8, wait: int = 15) -> bytes:
     raise RuntimeError(f"could not fetch {url}: {last}")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default=BASE)
-    parser.add_argument("--attempts", type=int, default=8)
-    args = parser.parse_args()
+def run(base: str = BASE, attempts: int = 8) -> int:
 
     if not MANIFEST.exists():
         print(f"FAILED: {MANIFEST} is missing; the publish step did not run")
@@ -48,9 +44,9 @@ def main() -> int:
 
     failures: list[str] = []
     for name, info in manifest["tables"].items():
-        url = f"{args.base}/{name}.csv"
+        url = f"{base}/{name}.csv"
         expected = info["sha256"]
-        for attempt in range(args.attempts):
+        for attempt in range(attempts):
             body = fetch(url, attempts=1)
             digest = hashlib.sha256(body).hexdigest()
             if digest == expected:
@@ -61,15 +57,23 @@ def main() -> int:
             print(f"  [FAIL] {name}: served {digest[:12]}, run published {expected[:12]}")
             failures.append(name)
 
-    manifest_url = f"{args.base}/manifest.json"
+    manifest_url = f"{base}/manifest.json"
     body = fetch(manifest_url, attempts=1)
     print(f"  [ok] manifest.json {len(body):,} bytes")
 
     if failures:
         print(f"\nFAILED: {len(failures)} published file(s) do not match: {', '.join(failures)}")
         return 1
-    print(f"\nOK: {len(manifest['tables'])} tables published and served at {args.base}/")
+    print(f"\nOK: {len(manifest['tables'])} tables published and served at {base}/")
     return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base", default=BASE)
+    parser.add_argument("--attempts", type=int, default=8)
+    args = parser.parse_args()
+    return run(base=args.base, attempts=args.attempts)
 
 
 if __name__ == "__main__":

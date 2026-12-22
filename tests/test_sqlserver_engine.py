@@ -11,11 +11,11 @@ Run: python3 tests/test_sqlserver_engine.py
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'pipeline'))
 
-from rail_rebuild import config as config_mod  # noqa: E402
-from rail_rebuild import engine as engine_mod  # noqa: E402
-from rail_rebuild import transforms  # noqa: E402
+import config as config_mod  # noqa: E402
+import engine as engine_mod  # noqa: E402
+import transforms  # noqa: E402
 
 
 class FakeCursor:
@@ -53,6 +53,9 @@ class FakeConnection:
     def cursor(self):
         return FakeCursor(self.log, self.db_exists)
 
+    def execute(self, sql, params=None):
+        return self.cursor().execute(sql, params)
+
     def close(self):
         self.log.append(("connection closed", self.database))
 
@@ -69,6 +72,8 @@ def install_fake_pyodbc(log, db_exists):
         return FakeConnection(log, database, db_exists)
 
     module.connect = connect
+    module.Error = Exception      # the engine catches pyodbc.Error around CREATE DATABASE
+    module.pooling = True         # the engine turns pooling off; the attribute must exist
     sys.modules["pyodbc"] = module
     return module
 

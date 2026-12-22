@@ -423,17 +423,11 @@ def validate_project(project: Path, authored: set[str]) -> dict:
     return {"validated": validated, "unpublished": len(unpublished)}
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pbix", required=True)
-    parser.add_argument("--out", required=True)
-    parser.add_argument("--db", default="/tmp/model_meta.db")
-    args = parser.parse_args()
-
-    db = dump_metadata(Path(args.pbix), Path(args.db))
+def run(pbix_path: str, out_path: str, db_path: str = "/tmp/model_meta.db") -> dict:
+    db = dump_metadata(Path(pbix_path), Path(db_path))
     model = Model(db)
     model_json = build_model(model)
-    write_project(Path(args.pbix), Path(args.out), model_json)
+    write_project(Path(pbix_path), Path(out_path), model_json)
 
     lint_problems: list[str] = []
     for table in model_json["model"]["tables"]:
@@ -452,11 +446,26 @@ def main() -> int:
         f"{name}.SemanticModel/.platform",
         f"{name}.SemanticModel/definition.pbism",
     }
-    validate_project(Path(args.out), authored)
+    validate_project(Path(out_path), authored)
     tables = model_json["model"]["tables"]
-    print(f"tables {len(tables)}, columns {sum(len(t.get('columns', [])) for t in tables)}, "
-          f"measures {sum(len(t.get('measures', [])) for t in tables)}, "
-          f"relationships {len(model_json['model']['relationships'])}")
+    summary = {
+        "tables": len(tables),
+        "columns": sum(len(t.get("columns", [])) for t in tables),
+        "measures": sum(len(t.get("measures", [])) for t in tables),
+        "relationships": len(model_json["model"]["relationships"]),
+    }
+    print(f"tables {summary['tables']}, columns {summary['columns']}, "
+          f"measures {summary['measures']}, relationships {summary['relationships']}")
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pbix", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--db", default="/tmp/model_meta.db")
+    args = parser.parse_args()
+    run(args.pbix, args.out, args.db)
     return 0
 
 

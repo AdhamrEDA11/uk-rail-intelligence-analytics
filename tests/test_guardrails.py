@@ -5,11 +5,11 @@ Run: python3 tests/test_guardrails.py
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'pipeline'))
 
-from rail_rebuild import config as config_mod  # noqa: E402
-from rail_rebuild import engine as engine_mod  # noqa: E402
-from rail_rebuild import preflight  # noqa: E402
+import config as config_mod  # noqa: E402
+import engine as engine_mod  # noqa: E402
+import preflight  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_sqlserver_engine import install_fake_pyodbc  # noqa: E402

@@ -10,7 +10,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from . import transforms
+import transforms
 
 
 class LoadError(RuntimeError):

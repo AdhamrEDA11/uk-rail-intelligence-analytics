@@ -132,7 +132,7 @@ class SQLServerEngine:
         con = pyodbc.connect(self.connection_string("master"))
         try:
             con.autocommit = True
-            con.execute(f"CREATE DATABASE [{self.database}]")
+            con.cursor().execute(f"CREATE DATABASE [{self.database}]")
         except pyodbc.Error as exc:
             if "already exists" not in str(exc):
                 raise EngineError(f"could not create {self.database}: {exc}") from exc

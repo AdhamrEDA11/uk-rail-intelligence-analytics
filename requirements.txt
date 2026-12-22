@@ -1,13 +1,13 @@
-# The pipeline runs on GitHub's runners, on a schedule, with no human in it.
-# Nothing is installed, started or typed on Adham's machine: the report is the
-# only local piece, and it reads the tables this job publishes.
-pyodbc>=5.0
-duckdb>=1.0
-tomli>=2.0 ; python_version < "3.11"
+# The seven notebooks and the modules under pipeline/.
 pandas>=2.0
 scikit-learn>=1.3
 matplotlib>=3.7
 joblib>=1.3
+pyodbc>=5.0
+duckdb>=1.0
+tomli>=2.0 ; python_version < "3.11"
+# the steps are notebooks, so the runner needs to execute them
 nbconvert>=7.0
 nbclient>=0.9
 ipykernel>=6.25
+jsonschema>=4.0

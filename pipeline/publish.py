@@ -30,7 +30,7 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from .config import Config
+from config import Config
 
 # table -> [(column, kind)] exactly as the report's queries name them
 TABLES: dict[str, list[tuple[str, str]]] = {
@@ -215,3 +215,15 @@ def remote_url() -> str:
     return os.environ.get(
         "RAIL_DATA_REMOTE", "git@github.com:AdhamrEDA11/rail-intelligence-data.git"
     )
+
+
+def run_info() -> dict:
+    """Which run produced this, so the manifest can be traced back to a job."""
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    return {
+        "github_run_id": run_id,
+        "github_run_url": f"{server}/{repo}/actions/runs/{run_id}" if run_id else None,
+        "commit": os.environ.get("GITHUB_SHA"),
+    }

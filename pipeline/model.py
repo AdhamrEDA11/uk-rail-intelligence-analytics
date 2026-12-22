@@ -7,8 +7,8 @@ green on a model that lost rows.
 """
 from __future__ import annotations
 
-from . import enrich
-from .config import Config
+import enrich
+from config import Config
 
 EXPECTED = {
     "dim_station": 31,
@@ -79,4 +79,24 @@ def build(engine, cfg: Config) -> dict:
         "checks": checks,
         "passed": not failures,
         "failures": failures,
+    }
+
+
+def totals(engine) -> dict:
+    """The headline numbers, read back from the database, for the manifest."""
+    return {
+        "tables": {
+            "fact_journey": engine.scalar("SELECT COUNT(*) FROM dbo.fact_journey"),
+            "dim_station": engine.scalar("SELECT COUNT(*) FROM dbo.dim_station"),
+            "dim_date": engine.scalar("SELECT COUNT(*) FROM dbo.dim_date"),
+            "fact_weather_daily": engine.scalar("SELECT COUNT(*) FROM dbo.fact_weather_daily"),
+            "station_nearby_places": engine.scalar("SELECT COUNT(*) FROM dbo.station_nearby_places"),
+        },
+        "revenue": float(engine.scalar("SELECT SUM(price) FROM dbo.fact_journey") or 0),
+        "affected": engine.scalar("SELECT COUNT(*) FROM dbo.fact_journey WHERE journey_status <> 'On Time'"),
+        "dim_date": {
+            "min": str(engine.scalar("SELECT MIN([Date]) FROM dbo.dim_date")),
+            "max": str(engine.scalar("SELECT MAX([Date]) FROM dbo.dim_date")),
+            "days": engine.scalar("SELECT COUNT(*) FROM dbo.dim_date"),
+        },
     }

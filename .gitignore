@@ -1,11 +1,13 @@
 build/
 __pycache__/
+.ipynb_checkpoints/
 *.pyc
 
-# Fetched from the upstream repository at a pinned commit by
-# scripts/fetch_sources.py, and produced by the run. The repository holds code.
+# Fetched from the upstream repository at a pinned commit by notebook 01, and
+# produced by the run. The repository holds code and notebooks.
 Raw_Data/
 Clean_Data/
+data/
 railway-companion/data/
 railway-companion/outputs/
 railway-companion/models/

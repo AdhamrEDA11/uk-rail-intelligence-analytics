@@ -7,7 +7,7 @@
 [paths]
 raw_csv      = "Raw_Data/railway.csv"                 # the untouched raw file
 clean_csv    = "Clean_Data/Railway_Cleaned.csv"       # what Power BI reads
-notebook_csv = "railway-companion/data/Railway_Cleaned.csv"  # what the notebooks read
+notebook_csv = "data/exports/Railway_Cleaned.csv"      # what the analysis notebooks read
 stations_csv = "Clean_Data/Stations.csv"              # enrichment: stations output
 weather_csv  = "Clean_Data/Weather.csv"               # enrichment: weather output
 places_csv   = "Clean_Data/uk_stations_nearby_places.csv"     # enrichment: places output

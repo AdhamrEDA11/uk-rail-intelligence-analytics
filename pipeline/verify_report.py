@@ -116,11 +116,8 @@ def dax_references(expression: str) -> set[tuple[str, str]]:
     return refs
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--project", required=True)
-    args = parser.parse_args()
-    project = Path(args.project)
+def run(project_path: str) -> int:
+    project = Path(project_path)
     model_path = project / f"{project.name}.SemanticModel" / "model.bim"
     model = json.loads(model_path.read_text(encoding="utf-8"))
 
@@ -309,6 +306,13 @@ def _rows(table: str) -> list[list[str]]:
         next(reader)
         _CACHE[table] = list(reader)
     return _CACHE[table]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--project", required=True)
+    args = parser.parse_args()
+    return run(args.project)
 
 
 if __name__ == "__main__":

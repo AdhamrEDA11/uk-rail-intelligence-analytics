@@ -108,8 +108,7 @@ def run(cfg) -> list[Check]:
                 "duckdb (local harness)",
                 _module("duckdb"),
                 "no server needed for this engine",
-                "Install it from vendor/wheels with: python -m pip install --no-index "
-                "--find-links vendor/wheels duckdb",
+                "duckdb is not installed: python -m pip install -r requirements.txt",
             )
         )
         return checks
@@ -121,8 +120,7 @@ def run(cfg) -> list[Check]:
                 "pyodbc",
                 False,
                 "not installed",
-                "pyodbc is not installed: run install_offline.bat (the wheels are in "
-                "vendor/wheels) or, online, python -m pip install pyodbc.",
+                "pyodbc is not installed: python -m pip install -r requirements.txt",
             )
         )
         return checks
@@ -135,9 +133,8 @@ def run(cfg) -> list[Check]:
                 "pyodbc loads",
                 False,
                 str(exc).strip().splitlines()[0][:160],
-                "pyodbc is installed but cannot load its ODBC library: on Windows run "
-                "install_offline.bat to reinstall it from vendor/wheels, on Linux install "
-                "unixodbc.",
+                "pyodbc is installed but cannot load its ODBC library: install unixodbc "
+                "(or the ODBC driver for SQL Server).",
             )
         )
         return checks

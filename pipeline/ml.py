@@ -26,7 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import Config
+from config import Config
 
 NOTEBOOKS = ["01_forecasting.ipynb", "02_recommender.ipynb"]
 
@@ -44,7 +44,7 @@ class MLError(RuntimeError):
 
 def prepare_data(cfg: Config) -> None:
     """The notebooks read railway-companion/data/*; put the pipeline's copies there."""
-    data_dir = cfg.root / "railway-companion" / "data"
+    data_dir = cfg.root / "data" / "exports"
     data_dir.mkdir(parents=True, exist_ok=True)
     for source in (cfg.stations_csv, cfg.weather_csv, cfg.places_csv):
         target = data_dir / source.name
@@ -101,7 +101,7 @@ def _csv_cell(value: str) -> str:
 
 def build_tables(cfg: Config, out_dir: Path | None = None) -> dict[str, int]:
     """Turn the notebook outputs into the five tables the report reads."""
-    outputs = cfg.root / "railway-companion" / "outputs"
+    outputs = cfg.root / "data" / "exports" / "forecast"
     out_dir = out_dir or (cfg.build_dir / "ml")
     out_dir.mkdir(parents=True, exist_ok=True)
     written: dict[str, int] = {}

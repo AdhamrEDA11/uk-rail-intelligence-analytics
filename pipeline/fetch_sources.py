@@ -61,11 +61,7 @@ def download(url: str, attempts: int = 4) -> bytes:
     raise RuntimeError(f"could not download {url}: {last}")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="verify only, download nothing")
-    args = parser.parse_args()
-
+def run(check: bool = False) -> int:
     upstream, files = load_config()
     failures: list[str] = []
     for entry in files:
@@ -74,7 +70,7 @@ def main() -> int:
         if target.exists() and sha256(target.read_bytes()) == expected:
             print(f"  [ok]      {path}")
             continue
-        if args.check:
+        if check:
             print(f"  [missing] {path}")
             failures.append(path)
             continue
@@ -93,6 +89,13 @@ def main() -> int:
         return 1
     print(f"\nOK: {len(files)} pinned inputs at {upstream['owner']}/{upstream['repo']}@{upstream['commit'][:8]}")
     return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="verify only, download nothing")
+    args = parser.parse_args()
+    return run(check=args.check)
 
 
 if __name__ == "__main__":

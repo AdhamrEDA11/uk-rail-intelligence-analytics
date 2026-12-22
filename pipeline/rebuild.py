@@ -9,10 +9,10 @@ import subprocess
 import time
 from pathlib import Path
 
-from . import transforms
-from .config import Config
-from .engine import get_engine
-from .loader import load as load_raw
+import transforms
+from config import Config
+from engine import get_engine
+from loader import load as load_raw
 
 
 class Step:

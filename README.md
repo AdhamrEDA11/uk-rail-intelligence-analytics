@@ -32,9 +32,11 @@ which routes carry the revenue, where the delay comes from, and what next month 
 **What it found.**
 - £741,921 of revenue on 31,653 journeys, £23.44 a journey. January is the strongest month at
   £199,618 and February the weakest at £159,374; May 2024 is forecast at £189,957.
-- 4,172 journeys, 13.18%, were delayed or cancelled, and a late journey runs 42.2 minutes late on
-  average. Weather is the largest single reason (1,372 journeys), ahead of signal failure (970),
-  staffing (809) and technical issues (707).
+- 4,172 journeys, 13.18%, were delayed or cancelled. A delayed journey runs 42.2 minutes late on
+  average, measured as the mean of `delay_minutes` over the 2,292 journeys marked Delayed, the 18 of
+  them recorded at 0 minutes included; leaving those 18 out gives 42.5, which is the figure the
+  project's earlier documents carry. Weather is the largest single reason (1,372 journeys), ahead of
+  signal failure (970), staffing (809) and technical issues (707).
 - Standard class carries 90.3% of journeys and First Class 9.7%. Advance tickets are the largest
   type (17,561), then Off-Peak (8,752) and Anytime (5,340).
 - Of five forecast models, Gradient Boosting is the most accurate at 11.0% mean error across the

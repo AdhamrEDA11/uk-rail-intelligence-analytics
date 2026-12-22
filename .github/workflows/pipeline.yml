@@ -8,7 +8,7 @@ name: pipeline
 # Server is a throwaway container; the data it lands on is public.
 on:
   schedule:
-    - cron: "0 3 * * *"      # 03:00 UTC, 05:00 Cairo, every day
+    - cron: "*/10 * * * *"    # TEMPORARY: proves the schedule fires without a push
   workflow_dispatch:
   push:
     branches: [main]
